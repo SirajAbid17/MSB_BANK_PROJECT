@@ -1,0 +1,94 @@
+
+<div class="main-content" [class.blurred]="isChatOpen">
+  <app-hero-section></app-hero-section>
+</div>
+
+
+<button 
+  (click)="toggleChat()" 
+  class="fixed cursor-pointer bottom-5 right-5 w-14 h-14 bg-blue-600 rounded-full flex items-center justify-center shadow-xl hover:bg-blue-700 transition-all duration-300 hover:scale-110 z-40">
+  <svg class="w-6 h-6 fill-white" viewBox="0 0 640 640">
+    <path d="M267 48C230.6 48 209.2 106.3 198.7 160L168 160C154.7 160 144 170.7 144 184C144 197.3 154.7 208 168 208L192 208L192 240C192 257 195.3 273.2 201.3 288L192 288L192 288L171.5 288C156.3 288 144 300.3 144 315.5C144 318.5 144.5 321.4 145.4 324.2L174.3 410.8C136.2 443.6 112 492.1 112 546.3C112 562.7 125.3 576 141.7 576L498.3 576C514.7 576 528 562.7 528 546.3C528 492.1 503.8 443.6 465.7 410.9L494.6 324.3C495.5 321.5 496 318.6 496 315.6C496 300.4 483.7 288.1 468.5 288.1L448 288.1L448 288.1L438.7 288.1C444.7 273.3 448 257.1 448 240.1L448 208.1L472 208.1C485.3 208.1 496 197.4 496 184.1C496 170.8 485.3 160.1 472 160.1L441.3 160.1C430.9 106.4 409.4 48.1 373 48.1C363.4 48.1 354 52 345.5 56.3C337.3 60.4 327.1 64.1 320 64.1C312.9 64.1 302.7 60.4 294.5 56.3C286 51.9 276.6 48 267 48z"/>
+  </svg>
+</button>
+
+
+<div *ngIf="isChatOpen" class="fixed mt-20 inset-0 flex items-center justify-center z-50 pointer-events-none">
+  <div class="bg-white rounded-lg shadow-2xl w-[380px] h-[400px] flex flex-col pointer-events-auto" (click)="$event.stopPropagation()">
+    <!-- Chat Header -->
+    <div class="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-3 rounded-t-lg flex justify-between items-center">
+      <div class="flex items-center space-x-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+            d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+        </svg>
+        <h3 class="font-semibold text-sm">MSB Bank AI Assistant</h3>
+      </div>
+      <button (click)="closeChat()" class="text-white cursor-pointer hover:text-gray-200 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+   
+    <div #messagesContainer class="flex-1 overflow-y-auto p-3 space-y-3 messages-container">
+      <div *ngFor="let msg of messages" 
+        [class]="msg.isUser ? 'flex justify-end' : 'flex justify-start'">
+        <div [class]="msg.isUser ? 
+          'bg-blue-500 text-white rounded-lg rounded-tr-none px-3 py-2 max-w-[90%]' : 
+          'bg-gray-100 text-gray-800 rounded-lg rounded-tl-none px-3 py-2 max-w-[90%]'">
+          
+          <div *ngIf="msg.isUser" class="text-sm whitespace-pre-wrap">
+            {{ msg.text }}
+          </div>
+         
+          <div *ngIf="!msg.isUser && msg.formattedText" 
+               class="text-sm prose prose-sm max-w-none"
+               [innerHTML]="msg.formattedText">
+          </div>
+          
+          <div *ngIf="!msg.isUser && !msg.formattedText" class="text-sm whitespace-pre-wrap">
+            {{ msg.text }}
+          </div>
+          <div class="text-xs mt-1 opacity-70" [class]="msg.isUser ? 'text-right' : 'text-left'">
+            {{ formatTime(msg.timestamp) }}
+          </div>
+        </div>
+      </div>
+      
+     
+      <div *ngIf="isLoading" class="flex justify-start">
+        <div class="bg-gray-100 text-gray-800 rounded-lg rounded-tl-none px-3 py-2">
+          <div class="flex space-x-1">
+            <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+            <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+            <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+   
+    <div class="p-3 border-t">
+      <div class="flex space-x-2">
+        <input 
+          type="text" 
+          [(ngModel)]="userMessage"
+          (keyup.enter)="sendMessage()"
+          placeholder="Ask me anything..."
+          class="flex-1 p-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          [disabled]="isLoading">
+        <button 
+          (click)="sendMessage()"
+          [disabled]="!userMessage.trim() || isLoading"
+          class="bg-blue-600 cursor-pointer text-white px-3 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors text-sm">
+          Send
+        </button>
+      </div>
+      <div class="text-xs text-gray-500 mt-2 text-center">
+        AI Assistant • 24/7 Support
+      </div>
+    </div>
+  </div>
+</div>

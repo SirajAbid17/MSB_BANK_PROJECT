@@ -1,0 +1,566 @@
+<div class="min-h-screen bg-gray-100">
+  <div class="bg-blue-900 text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 py-4">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center space-x-4">
+          <button (click)="goBack()" class="p-2 hover:bg-blue-800 rounded-lg cursor-pointer">
+            ← Back
+          </button>
+          <div>
+            <h1 class="text-2xl font-bold">Admin Dashboard</h1>
+            <p class="text-blue-200 text-sm">Complete system management</p>
+          </div>
+        </div>
+        <div class="bg-blue-800 rounded-lg px-4 py-2 cursor-default">
+          {{ authService.getCurrentUserValue()?.name || 'Admin' }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 py-8">
+    <!-- Loading -->
+    <div *ngIf="isLoading" class="text-center py-20">
+      <div
+        class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-900"
+      ></div>
+      <p class="mt-4 text-gray-600">Loading...</p>
+    </div>
+
+    <div *ngIf="error" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-6">
+      {{ error }}
+    </div>
+
+    <div *ngIf="!isLoading && stats">
+      <div class="border-b border-gray-200 mb-6">
+        <div class="flex space-x-8">
+          <button
+            (click)="setActiveTab('dashboard')"
+            [class]="
+              activeTab === 'dashboard'
+                ? 'border-blue-500 text-blue-600 border-b-2'
+                : 'text-gray-500'
+            "
+            class="py-2 px-1 font-medium cursor-pointer hover:text-blue-600 transition-colors"
+          >
+            Dashboard
+          </button>
+          <button
+            (click)="setActiveTab('users')"
+            [class]="
+              activeTab === 'users' ? 'border-blue-500 text-blue-600 border-b-2' : 'text-gray-500'
+            "
+            class="py-2 px-1 font-medium cursor-pointer hover:text-blue-600 transition-colors"
+          >
+            Users
+          </button>
+          <button
+            (click)="setActiveTab('transactions')"
+            [class]="
+              activeTab === 'transactions'
+                ? 'border-blue-500 text-blue-600 border-b-2'
+                : 'text-gray-500'
+            "
+            class="py-2 px-1 font-medium cursor-pointer hover:text-blue-600 transition-colors"
+          >
+            Transactions
+          </button>
+          <button
+            (click)="setActiveTab('loans')"
+            [class]="
+              activeTab === 'loans' ? 'border-blue-500 text-blue-600 border-b-2' : 'text-gray-500'
+            "
+            class="py-2 px-1 font-medium cursor-pointer hover:text-blue-600 transition-colors"
+          >
+            Loans
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="activeTab === 'dashboard'">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div class="bg-white rounded-lg shadow p-6 cursor-default">
+            <p class="text-gray-500 text-sm">Total Users</p>
+            <p class="text-3xl font-bold">{{ stats.overview?.totalUsers || 0 }}</p>
+          </div>
+          <div class="bg-white rounded-lg shadow p-6 cursor-default">
+            <p class="text-gray-500 text-sm">Total Accounts</p>
+            <p class="text-3xl font-bold">{{ stats.overview?.totalAccounts || 0 }}</p>
+          </div>
+          <div class="bg-white rounded-lg shadow p-6 cursor-default">
+            <p class="text-gray-500 text-sm">Total Transactions</p>
+            <p class="text-3xl font-bold">{{ stats.overview?.totalTransactions || 0 }}</p>
+          </div>
+          <div class="bg-white rounded-lg shadow p-6 cursor-default">
+            <p class="text-gray-500 text-sm">Total Volume</p>
+            <p class="text-2xl font-bold">
+              {{ formatCurrency(stats.overview?.totalTransactionVolume || 0) }}
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+          <div class="bg-white rounded-lg shadow p-6 cursor-default">
+            <h3 class="text-lg font-semibold mb-4">Financial Summary</h3>
+            <div class="space-y-2">
+              <div class="flex justify-between">
+                <span>Total Credits:</span>
+                <span class="font-semibold text-green-600">{{
+                  formatCurrency(stats.overview?.totalCredits || 0)
+                }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Total Debits:</span>
+                <span class="font-semibold text-red-600">{{
+                  formatCurrency(stats.overview?.totalDebits || 0)
+                }}</span>
+              </div>
+              <div class="border-t pt-2 flex justify-between">
+                <span class="font-bold">Net Balance:</span>
+                <span class="text-xl font-bold">{{
+                  formatCurrency(stats.overview?.netBalance || 0)
+                }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-lg shadow p-6 cursor-default">
+            <h3 class="text-lg font-semibold mb-4">Loans Overview</h3>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <p class="text-gray-500 text-sm">Total Loans</p>
+                <p class="text-2xl font-bold">{{ stats.overview?.totalLoans || 0 }}</p>
+              </div>
+              <div>
+                <p class="text-gray-500 text-sm">Total Loan Amount</p>
+                <p class="text-2xl font-bold">
+                  {{ formatCurrency(stats.overview?.totalLoanAmount || 0) }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-lg shadow p-6 cursor-default">
+            <h3 class="text-lg font-semibold mb-4">Transaction Distribution</h3>
+            <div style="height: 300px">
+              <canvas #transactionChart></canvas>
+            </div>
+          </div>
+          <div class="bg-white rounded-lg shadow p-6 cursor-default">
+            <h3 class="text-lg font-semibold mb-4">Loan Status</h3>
+            <div style="height: 300px">
+              <canvas #loanChart></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="activeTab === 'users'">
+        <div class="mb-4 flex gap-2">
+          <input
+            type="text"
+            [(ngModel)]="searchQuery"
+            (keyup.enter)="searchUsers()"
+            placeholder="Search users..."
+            class="flex-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <button
+            (click)="searchUsers()"
+            class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 cursor-pointer transition-colors"
+          >
+            Search
+          </button>
+          <button
+            (click)="searchQuery = ''; searchUsers()"
+            class="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 cursor-pointer transition-colors"
+          >
+            Reset
+          </button>
+        </div>
+
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                  User
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                  Email
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                  Balance
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                  Status
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+              <tr *ngFor="let user of filteredUsers" class="hover:bg-gray-50">
+                <td class="px-6 py-4">
+                  <div class="font-medium">{{ user.name }}</div>
+                  <div class="text-sm text-gray-500">{{ user.mobileNumber }}</div>
+                </td>
+                <td class="px-6 py-4 text-sm">{{ user.email }}</td>
+                <td class="px-6 py-4 font-semibold">{{ formatCurrency(user.totalBalance) }}</td>
+                <td class="px-6 py-4">
+                  <span
+                    [class]="
+                      'px-2 py-1 text-xs rounded-full ' +
+                      getStatusColor(
+                        user.accounts && user.accounts[0] ? user.accounts[0].status : 'ACTIVE'
+                      )
+                    "
+                  >
+                    {{ user.accounts && user.accounts[0] ? user.accounts[0].status : 'ACTIVE' }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 space-x-2">
+                  <button
+                    (click)="viewUserDetails(user)"
+                    class="text-blue-600 hover:text-blue-800 cursor-pointer transition-colors"
+                  >
+                    View
+                  </button>
+                  <button
+                    *ngIf="
+                      user.accounts && user.accounts[0] && user.accounts[0].status !== 'FROZEN'
+                    "
+                    (click)="openBlockModal(user._id, user.name)"
+                    class="text-red-600 hover:text-red-800 cursor-pointer transition-colors"
+                  >
+                    Block
+                  </button>
+                  <button
+                    *ngIf="
+                      user.accounts && user.accounts[0] && user.accounts[0].status === 'FROZEN'
+                    "
+                    (click)="unblockUser(user._id)"
+                    class="text-green-600 hover:text-green-800 cursor-pointer transition-colors"
+                  >
+                    Unblock
+                  </button>
+                  <button
+                    *ngIf="!user.isSystemUser"
+                    (click)="makeSystemAdmin(user._id)"
+                    class="text-purple-600 hover:text-purple-800 cursor-pointer transition-colors"
+                  >
+                    Make Admin
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="px-6 py-4 border-t flex justify-between items-center">
+            <div class="text-sm text-gray-600">
+              Showing {{ (currentPage - 1) * pageSize + 1 }} to
+              {{ Math.min(currentPage * pageSize, totalItems) }} of {{ totalItems }}
+            </div>
+            <div class="flex gap-2">
+              <button
+                (click)="changePage(currentPage - 1)"
+                [disabled]="currentPage === 1"
+                class="px-3 py-1 border rounded disabled:opacity-50 cursor-pointer hover:bg-gray-100 transition-colors disabled:cursor-not-allowed"
+              >
+                Previous
+              </button>
+              <span class="px-3 py-1">Page {{ currentPage }} of {{ totalPages }}</span>
+              <button
+                (click)="changePage(currentPage + 1)"
+                [disabled]="currentPage === totalPages"
+                class="px-3 py-1 border rounded disabled:opacity-50 cursor-pointer hover:bg-gray-100 transition-colors disabled:cursor-not-allowed"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transactions Tab -->
+      <div *ngIf="activeTab === 'transactions'">
+        <div class="mb-4">
+          <select
+            [(ngModel)]="transactionStatusFilter"
+            (change)="currentPage = 1; loadTransactions()"
+            class="px-4 py-2 border rounded-lg cursor-pointer"
+          >
+            <option value="">All Status</option>
+            <option value="SUCCESS">Success</option>
+            <option value="FAILED">Failed</option>
+            <option value="PENDING">Pending</option>
+          </select>
+        </div>
+
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                  Date
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                  From
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">To</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                  Amount
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                  Status
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+              <tr *ngFor="let tx of transactions">
+                <td class="px-6 py-4 text-sm">{{ formatDate(tx.createdAt) }}</td>
+                <td class="px-6 py-4 text-sm">{{ tx.fromUser || 'System' }}</td>
+                <td class="px-6 py-4 text-sm">{{ tx.toUser }}</td>
+                <td class="px-6 py-4 font-semibold">{{ formatCurrency(tx.amount) }}</td>
+                <td class="px-6 py-4">
+                  <span [class]="'px-2 py-1 text-xs rounded-full ' + getStatusColor(tx.status)">
+                    {{ tx.status }}
+                  </span>
+                </td>
+                <td class="px-6 py-4">
+                  <button
+                    (click)="viewTransactionDetails(tx)"
+                    class="text-blue-600 hover:text-blue-800 cursor-pointer transition-colors"
+                  >
+                    Details
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="px-6 py-4 border-t flex justify-between">
+            <div class="text-sm">
+              Showing {{ (currentPage - 1) * pageSize + 1 }} to
+              {{ Math.min(currentPage * pageSize, totalItems) }} of {{ totalItems }}
+            </div>
+            <div class="flex gap-2">
+              <button
+                (click)="changePage(currentPage - 1)"
+                [disabled]="currentPage === 1"
+                class="px-3 py-1 border rounded cursor-pointer hover:bg-gray-100 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Previous
+              </button>
+              <span>Page {{ currentPage }} of {{ totalPages }}</span>
+              <button
+                (click)="changePage(currentPage + 1)"
+                [disabled]="currentPage === totalPages"
+                class="px-3 py-1 border rounded cursor-pointer hover:bg-gray-100 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="activeTab === 'loans'">
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+          <div class="px-6 py-4 bg-gray-50 border-b">
+            <h3 class="text-lg font-semibold">Pending Loan Approvals</h3>
+          </div>
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                  Applicant
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                  Amount
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                  Tenure
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                  Purpose
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+              <tr *ngFor="let loan of loans">
+                <td class="px-6 py-4">
+                  <div class="font-medium">{{ loan.user }}</div>
+                  <div class="text-sm text-gray-500">{{ loan.email }}</div>
+                </td>
+                <td class="px-6 py-4 font-semibold">{{ formatCurrency(loan.amount) }}</td>
+                <td class="px-6 py-4">{{ loan.tenureMonths }} months</td>
+                <td class="px-6 py-4">{{ loan.purpose }}</td>
+                <td class="px-6 py-4 space-x-2">
+                  <button
+                    (click)="approveLoan(loan)"
+                    class="px-3 py-1 bg-green-500 text-white rounded text-sm cursor-pointer hover:bg-green-600 transition-colors"
+                  >
+                    Approve
+                  </button>
+                  <button
+                    (click)="rejectLoan(loan)"
+                    class="px-3 py-1 bg-red-500 text-white rounded text-sm cursor-pointer hover:bg-red-600 transition-colors"
+                  >
+                    Reject
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  *ngIf="showUserModal"
+  class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+>
+  <div class="bg-white rounded-lg max-w-2xl w-full max-h-[80vh] overflow-y-auto p-6">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="text-xl font-bold">User Details</h3>
+      <button
+        (click)="closeUserModal()"
+        class="text-gray-500 hover:text-gray-700 text-2xl cursor-pointer transition-colors"
+      >
+        ×
+      </button>
+    </div>
+    <div *ngIf="selectedUser">
+      <div class="flex items-center space-x-4 mb-4">
+        <div
+          class="w-16 h-16 rounded-full bg-blue-500 flex items-center justify-center text-white text-2xl font-bold"
+        >
+          {{ getFirstLetter(selectedUser.name) }}
+        </div>
+        <div>
+          <h4 class="text-lg font-semibold">{{ selectedUser.name }}</h4>
+          <p class="text-gray-600">{{ selectedUser.email }}</p>
+          <p class="text-gray-600">{{ selectedUser.mobileNumber }}</p>
+        </div>
+      </div>
+      <div class="border-t pt-4">
+        <h5 class="font-semibold mb-2">Accounts</h5>
+        <div
+          *ngFor="let acc of selectedUser.accounts"
+          class="bg-gray-50 p-3 rounded mb-2 cursor-default"
+        >
+          <div class="flex justify-between">
+            <span>Account ID: {{ acc.id | slice: 0 : 12 }}...</span>
+            <span [class]="'px-2 py-1 text-xs rounded-full ' + getStatusColor(acc.status)">
+              {{ acc.status }}
+            </span>
+          </div>
+          <div class="flex justify-between mt-2">
+            <span>Balance:</span>
+            <span class="font-semibold">{{ formatCurrency(acc.balance) }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  *ngIf="showBlockModal"
+  class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+>
+  <div class="bg-white rounded-lg max-w-md w-full p-6">
+    <h3 class="text-xl font-bold mb-4">Block User</h3>
+    <p class="mb-4">
+      Are you sure you want to block <strong>{{ selectedUserName }}</strong
+      >?
+    </p>
+    <textarea
+      [(ngModel)]="blockReason"
+      rows="3"
+      placeholder="Reason (optional)"
+      class="w-full px-3 py-2 border rounded-lg mb-4"
+    ></textarea>
+    <div class="flex justify-end space-x-3">
+      <button
+        (click)="closeBlockModal()"
+        class="px-4 py-2 border rounded-lg cursor-pointer hover:bg-gray-100 transition-colors"
+      >
+        Cancel
+      </button>
+      <button
+        (click)="blockUser()"
+        [disabled]="processingAction"
+        class="px-4 py-2 bg-red-500 text-white rounded-lg cursor-pointer hover:bg-red-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Block User
+      </button>
+    </div>
+  </div>
+</div>
+
+<div
+  *ngIf="showTransactionModal"
+  class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+>
+  <div class="bg-white rounded-lg max-w-md w-full p-6">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="text-xl font-bold">Transaction Details</h3>
+      <button
+        (click)="closeTransactionModal()"
+        class="text-gray-500 hover:text-gray-700 text-2xl cursor-pointer transition-colors"
+      >
+        ×
+      </button>
+    </div>
+    <div *ngIf="selectedTransaction" class="space-y-3">
+      <div class="flex justify-between">
+        <span class="text-gray-600">ID:</span>
+        <span class="font-mono text-sm">{{ selectedTransaction._id }}</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-gray-600">Date:</span>
+        <span>{{ formatDate(selectedTransaction.createdAt) }}</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-gray-600">From:</span>
+        <span>{{ selectedTransaction.fromUser || 'System' }}</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-gray-600">To:</span>
+        <span>{{ selectedTransaction.toUser }}</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-gray-600">Amount:</span>
+        <span class="text-xl font-bold">{{ formatCurrency(selectedTransaction.amount) }}</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-gray-600">Status:</span>
+        <span
+          [class]="'px-2 py-1 text-xs rounded-full ' + getStatusColor(selectedTransaction.status)"
+        >
+          {{ selectedTransaction.status }}
+        </span>
+      </div>
+    </div>
+    <div class="mt-6 flex justify-end">
+      <button
+        (click)="closeTransactionModal()"
+        class="px-4 py-2 bg-gray-500 text-white rounded-lg cursor-pointer hover:bg-gray-600 transition-colors"
+      >
+        Close
+      </button>
+    </div>
+  </div>
+</div>

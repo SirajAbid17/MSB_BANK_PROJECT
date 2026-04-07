@@ -1,0 +1,65 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+.clip-diagonal {
+  clip-path: polygon(76% 0, 100% 0, 100% 100%, 30% 100%);
+}
+
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.5s ease-out;
+}
+
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #13294B;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2E4AA2;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3A5A9C;
+}
+
+
+input:focus ~ label,
+input:not(:placeholder-shown) ~ label {
+  color: #CBB9FF;
+}
+
+
+@media (max-width: 768px) {
+  .clip-diagonal {
+    clip-path: none;
+  }
+  
+  input, button {
+    font-size: 16px !important; 
+  }
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}

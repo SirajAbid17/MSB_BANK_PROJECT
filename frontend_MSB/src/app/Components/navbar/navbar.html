@@ -1,0 +1,281 @@
+<div class="bg-gradient-to-r from-blue-900 to-blue-800 text-white fixed top-0 left-0 w-full z-50 shadow-2xl backdrop-blur-sm bg-opacity-95" [class.scrolled]="isScrolled" [class.shadow-xl]="isScrolled">
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16 sm:h-20">
+      
+      <div class="relative group">
+        <a routerLink="/" class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent hover:from-cyan-300 hover:to-blue-300 transition-all duration-300 cursor-pointer transform hover:scale-105">
+          MSB BANK
+        </a>
+        <div class="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-cyan-400 to-blue-400 group-hover:w-full transition-all duration-300"></div>
+      </div>
+
+     
+      <ul class="hidden md:flex space-x-4 lg:space-x-8 font-medium text-sm lg:text-base">
+      
+        <li class="relative group" *ngIf="authService.isLoggedIn()">
+          <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="hover:text-cyan-400 cursor-pointer transition-colors duration-200 py-2 block">
+            Home
+          </a>
+          <div class="absolute bottom-0 left-0 w-0 h-0.5 bg-cyan-400 group-hover:w-full transition-all duration-300" [class.w-full]="isActiveRoute('/')"></div>
+        </li>
+       
+        <li class="relative group" *ngIf="authService.isLoggedIn()">
+          <a routerLink="/account" routerLinkActive="active" class="hover:text-cyan-400 cursor-pointer transition-colors duration-200 py-2 block">
+            Account
+          </a>
+          <div class="absolute bottom-0 left-0 w-0 h-0.5 bg-cyan-400 group-hover:w-full transition-all duration-300" [class.w-full]="isActiveRoute('/account')"></div>
+        </li>
+        
+       
+        <li class="relative group" *ngIf="authService.isLoggedIn()">
+          <a routerLink="/transaction" routerLinkActive="active" class="hover:text-cyan-400 cursor-pointer transition-colors duration-200 py-2 block">
+            Transactions
+          </a>
+          <div class="absolute bottom-0 left-0 w-0 h-0.5 bg-cyan-400 group-hover:w-full transition-all duration-300" [class.w-full]="isActiveRoute('/transaction')"></div>
+        </li>
+        
+       
+        <li class="relative group" *ngIf="authService.isLoggedIn()">
+          <a routerLink="/card" routerLinkActive="active" class="hover:text-cyan-400 cursor-pointer transition-colors duration-200 py-2 block">
+            Cards
+          </a>
+          <div class="absolute bottom-0 left-0 w-0 h-0.5 bg-cyan-400 group-hover:w-full transition-all duration-300" [class.w-full]="isActiveRoute('/card')"></div>
+        </li>
+        
+       
+        <li class="relative group" *ngIf="authService.isLoggedIn()">
+          <a routerLink="/loan" routerLinkActive="active" class="hover:text-cyan-400 cursor-pointer transition-colors duration-200 py-2 block">
+            Loans
+          </a>
+          <div class="absolute bottom-0 left-0 w-0 h-0.5 bg-cyan-400 group-hover:w-full transition-all duration-300" [class.w-full]="isActiveRoute('/loan')"></div>
+        </li>
+        
+       
+        <li class="relative group" *ngIf="isSystemUser()">
+          <a routerLink="/system" routerLinkActive="active" class="hover:text-cyan-400 cursor-pointer transition-colors duration-200 py-2 block">
+            System
+          </a>
+          <div class="absolute bottom-0 left-0 w-0 h-0.5 bg-cyan-400 group-hover:w-full transition-all duration-300" [class.w-full]="isActiveRoute('/system')"></div>
+        </li>
+        
+    
+        <li class="relative group" *ngIf="isSystemUser()">
+          <a routerLink="/admin" routerLinkActive="active" class="hover:text-cyan-400 cursor-pointer transition-colors duration-200 py-2 block">
+            Admin
+          </a>
+          <div class="absolute bottom-0 left-0 w-0 h-0.5 bg-cyan-400 group-hover:w-full transition-all duration-300" [class.w-full]="isActiveRoute('/admin')"></div>
+        </li>
+      </ul>
+
+     
+      <div class="hidden md:flex items-center space-x-3" *ngIf="!authService.isLoggedIn(); else loggedInUser">
+        <button 
+          class="relative cursor-pointer overflow-hidden group border border-white/30 px-5 py-1.5 text-sm rounded-lg hover:bg-white hover:text-blue-900 transition-all duration-300 hover:shadow-lg hover:shadow-white/20 backdrop-blur-sm"
+          (click)="openLoginModal()">
+          <span class="relative z-10">Login</span>
+          <div class="absolute inset-0 bg-white transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"></div>
+        </button>
+        
+        <button 
+          class="relative cursor-pointer overflow-hidden group bg-gradient-to-r from-cyan-400 to-blue-500 text-black px-5 py-1.5 text-sm rounded-lg hover:from-cyan-300 hover:to-blue-400 transition-all duration-300 hover:shadow-lg hover:shadow-cyan-400/30 transform hover:scale-105"
+          (click)="openRegisterModal()">
+          <span class="relative z-10 font-semibold">Register</span>
+          <div class="absolute inset-0 bg-white/20 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"></div>
+        </button>
+      </div>
+
+      <ng-template #loggedInUser>
+        <div class="hidden md:flex items-center space-x-4">
+          <div class="flex items-center space-x-2 bg-blue-800/50 px-4 py-1.5 rounded-full border border-cyan-400/30">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 flex items-center justify-center text-white font-bold shadow-lg">
+              {{ getUserInitial() }}
+            </div>
+            <div class="flex flex-col">
+              <span class="text-white font-semibold">{{ getUserName() }}</span>
+              <span class="text-xs text-blue-300" *ngIf="isSystemUser()">System User</span>
+              <span class="text-xs text-blue-300" *ngIf="!isSystemUser()">Regular User</span>
+            </div>
+          </div>
+          <button 
+            class="relative overflow-hidden group border border-red-400/30 px-4 py-1.5 text-sm rounded-lg hover:bg-red-500 hover:text-white hover:border-red-500 transition-all duration-300 flex items-center space-x-2 backdrop-blur-sm cursor-pointer"
+            (click)="logout()">
+            <svg class="w-4 h-4 group-hover:rotate-180 transition-transform duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+            </svg>
+            <span>Logout</span>
+            <div class="absolute inset-0 bg-red-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left -z-10"></div>
+          </button>
+        </div>
+      </ng-template>
+
+  
+      <button 
+        class="md:hidden relative w-10 h-10 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-cyan-400 transition-all duration-300 flex items-center justify-center cursor-pointer"
+        (click)="toggleMobileMenu()"
+        [attr.aria-expanded]="isMobileMenuOpen">
+        <div class="relative w-5 h-5">
+         
+          <span class="absolute left-0 w-5 h-0.5 bg-white rounded-full transform transition-all duration-300 ease-in-out" 
+                [ngClass]="{
+                  'top-1/2 -translate-y-1/2 rotate-45': isMobileMenuOpen,
+                  'top-0': !isMobileMenuOpen
+                }"></span>
+         
+          <span class="absolute left-0 w-5 h-0.5 bg-white rounded-full transition-all duration-300 ease-in-out top-1/2 -translate-y-1/2" 
+                [ngClass]="{
+                  'opacity-0 scale-0': isMobileMenuOpen,
+                  'opacity-100 scale-100': !isMobileMenuOpen
+                }"></span>
+     
+          <span class="absolute left-0 w-5 h-0.5 bg-white rounded-full transform transition-all duration-300 ease-in-out" 
+                [ngClass]="{
+                  'top-1/2 -translate-y-1/2 -rotate-45': isMobileMenuOpen,
+                  'bottom-0': !isMobileMenuOpen
+                }"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <div 
+    class="md:hidden bg-gradient-to-b from-blue-900/95 to-blue-800/95 backdrop-blur-lg border-t border-blue-700/50 overflow-hidden transition-all duration-500 ease-in-out"
+    [class.hidden]="!isMobileMenuOpen">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      
+   
+      <ul class="space-y-1">
+  
+        <li *ngIf="authService.isLoggedIn()">
+          <a routerLink="/" class="flex items-center space-x-3 hover:bg-blue-700/50 hover:text-cyan-400 cursor-pointer transition-all duration-300 py-3 px-4 rounded-lg text-base font-medium" [class.active-mobile]="isActiveRoute('/')" (click)="closeMobileMenu()">
+            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+            </svg>
+            <span>Home</span>
+          </a>
+        </li>
+        
+      
+        <li *ngIf="authService.isLoggedIn()">
+          <a routerLink="/account" class="flex items-center space-x-3 hover:bg-blue-700/50 hover:text-cyan-400 cursor-pointer transition-all duration-300 py-3 px-4 rounded-lg text-base font-medium" [class.active-mobile]="isActiveRoute('/account')" (click)="closeMobileMenu()">
+            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+            </svg>
+            <span>Accounts</span>
+          </a>
+        </li>
+        
+  
+        <li *ngIf="authService.isLoggedIn()">
+          <a routerLink="/transaction" class="flex items-center space-x-3 hover:bg-blue-700/50 hover:text-cyan-400 cursor-pointer transition-all duration-300 py-3 px-4 rounded-lg text-base font-medium" [class.active-mobile]="isActiveRoute('/transaction')" (click)="closeMobileMenu()">
+            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+            </svg>
+            <span>Transactions</span>
+          </a>
+        </li>
+        
+        
+        <li *ngIf="authService.isLoggedIn()">
+          <a routerLink="/card" class="flex items-center space-x-3 hover:bg-blue-700/50 hover:text-cyan-400 cursor-pointer transition-all duration-300 py-3 px-4 rounded-lg text-base font-medium" [class.active-mobile]="isActiveRoute('/card')" (click)="closeMobileMenu()">
+            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+            </svg>
+            <span>Cards</span>
+          </a>
+        </li>
+        
+        <!-- Loans Link - Sirf logged in users ko dikhega -->
+        <li *ngIf="authService.isLoggedIn()">
+          <a routerLink="/loan" class="flex items-center space-x-3 hover:bg-blue-700/50 hover:text-cyan-400 cursor-pointer transition-all duration-300 py-3 px-4 rounded-lg text-base font-medium" [class.active-mobile]="isActiveRoute('/loan')" (click)="closeMobileMenu()">
+            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <span>Loans</span>
+          </a>
+        </li>
+    
+        <li *ngIf="isSystemUser()">
+          <a routerLink="/system" class="flex items-center space-x-3 hover:bg-blue-700/50 hover:text-cyan-400 cursor-pointer transition-all duration-300 py-3 px-4 rounded-lg text-base font-medium" [class.active-mobile]="isActiveRoute('/system')" (click)="closeMobileMenu()">
+            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+            </svg>
+            <span>System</span>
+          </a>
+        </li>
+        
+        <!-- Admin link - Sirf system users (SystemUser = true) ko dikhega -->
+        <li *ngIf="isSystemUser()">
+          <a routerLink="/admin" class="flex items-center space-x-3 hover:bg-blue-700/50 hover:text-cyan-400 cursor-pointer transition-all duration-300 py-3 px-4 rounded-lg text-base font-medium" [class.active-mobile]="isActiveRoute('/admin')" (click)="closeMobileMenu()">
+            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <span>Admin</span>
+          </a>
+        </li>
+      </ul>
+      
+  
+      <div class="mt-6 pt-4 border-t-2 border-blue-700/50" *ngIf="!authService.isLoggedIn(); else mobileLoggedIn">
+        <div class="grid grid-cols-2 gap-3">
+          <button 
+            class="relative overflow-hidden group border-2 border-white/30 text-white px-4 py-3 text-sm font-medium rounded-xl hover:bg-white hover:text-blue-900 transition-all duration-300 backdrop-blur-sm cursor-pointer"
+            (click)="openLoginModal()">
+            <span class="flex items-center justify-center space-x-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
+              </svg>
+              <span>Login</span>
+            </span>
+          </button>
+          
+          <button 
+            class="relative overflow-hidden group bg-gradient-to-r from-cyan-400 to-blue-500 text-black px-4 py-3 text-sm font-medium rounded-xl hover:from-cyan-300 hover:to-blue-400 transition-all duration-300 transform hover:scale-105 shadow-lg shadow-cyan-400/20 cursor-pointer"
+            (click)="openRegisterModal()">
+            <span class="flex items-center justify-center space-x-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+              </svg>
+              <span>Register</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+     
+      <ng-template #mobileLoggedIn>
+        <div class="mt-6 pt-4 border-t-2 border-blue-700/50">
+          <div class="flex items-center space-x-4 bg-blue-800/50 p-4 rounded-xl border border-cyan-400/30 mb-3">
+            <div class="w-12 h-12 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 flex items-center justify-center text-white text-xl font-bold shadow-lg flex-shrink-0">
+              {{ getUserInitial() }}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-white font-semibold text-base truncate">{{ getUserName() }}</div>
+              <div class="text-xs text-blue-300 truncate">{{ getUserEmail() }}</div>
+              <div class="text-xs text-cyan-400 mt-1" *ngIf="isSystemUser()">System User</div>
+              <div class="text-xs text-blue-300 mt-1" *ngIf="!isSystemUser()">Regular User</div>
+            </div>
+          </div>
+          <button 
+            class="w-full relative overflow-hidden group border-2 border-red-400/30 text-white px-4 py-3 text-sm font-medium rounded-xl hover:bg-red-500 hover:text-white hover:border-red-500 transition-all duration-300 flex items-center justify-center space-x-2 cursor-pointer"
+            (click)="logout()">
+            <svg class="w-4 h-4 group-hover:rotate-180 transition-transform duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+            </svg>
+            <span>Logout</span>
+          </button>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</div>
+
+
+<div 
+  *ngIf="isMobileMenuOpen" 
+  class="fixed inset-0 bg-gradient-to-b from-black/70 to-black/50 z-40 md:hidden backdrop-blur-md transition-all duration-500 cursor-pointer"
+  (click)="closeMobileMenu()">
+</div>
+
+
+<router-outlet></router-outlet>

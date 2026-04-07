@@ -1,0 +1,202 @@
+<div class="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 pt-24 pb-12 px-4 sm:px-6 lg:px-8 font-['Poppins']">
+
+  <div class="max-w-2xl mx-auto">
+
+
+    <div class="bg-white/80 backdrop-blur-sm rounded-3xl shadow-2xl overflow-hidden border border-white/20">
+
+      
+      <div class="bg-[#1A3BAA] p-8 text-white relative overflow-hidden">
+       
+        <div class="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -mr-10 -mt-10"></div>
+        <div class="absolute bottom-0 left-0 w-32 h-32 bg-black/5 rounded-full -ml-10 -mb-10"></div>
+
+        <div class="relative z-10">
+          <div class="flex items-center space-x-3 mb-4">
+            <div class="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-sm cursor-pointer">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-3xl font-bold">System Transfer</h1>
+              <p class="text-white/80 text-sm mt-1">Add funds to any account (System Only)</p>
+            </div>
+          </div>
+
+         
+          <div class="inline-flex items-center px-3 py-1 bg-white/20 rounded-full text-sm backdrop-blur-sm cursor-pointer">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            System User Mode
+          </div>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="p-8">
+
+     
+        <div class="space-y-6">
+
+      
+          <div class="group">
+            <label class="block text-sm font-semibold text-gray-700 mb-2 ml-1">
+              Destination Account ID
+              <span class="text-red-500 ml-1">*</span>
+            </label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <svg class="h-5 w-5 text-gray-400 group-focus-within:text-indigo-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                </svg>
+              </div>
+              <input
+                [(ngModel)]="toAccount"
+                type="text"
+                placeholder="e.g., 69b7264d02288a18e91e67da"
+                class="w-full pl-10 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all bg-gray-50/50 focus:bg-white"
+              />
+            </div>
+            <p class="text-xs text-gray-500 mt-1 ml-1">Enter the 24-character account ID</p>
+          </div>
+
+         
+          <div class="group">
+            <label class="block text-sm font-semibold text-gray-700 mb-2 ml-1">
+              Amount (PKR)
+              <span class="text-red-500 ml-1">*</span>
+            </label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <svg class="h-5 w-5 text-gray-400 group-focus-within:text-indigo-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+              </div>
+              <input
+                [(ngModel)]="amount"
+                type="number"
+                placeholder="Enter amount"
+                min="1"
+                class="w-full pl-10 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all bg-gray-50/50 focus:bg-white"
+              />
+            </div>
+          </div>
+
+       
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2 ml-1">Quick Select</label>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" 
+                      (click)="amount = 1000"
+                      class="cursor-pointer px-4 py-2 bg-indigo-50 text-indigo-700 rounded-xl hover:bg-indigo-100 transition-colors text-sm font-medium border border-indigo-200">
+                1,000 PKR
+              </button>
+              <button type="button" 
+                      (click)="amount = 5000"
+                      class="cursor-pointer px-4 py-2 bg-indigo-50 text-indigo-700 rounded-xl hover:bg-indigo-100 transition-colors text-sm font-medium border border-indigo-200">
+                5,000 PKR
+              </button>
+              <button type="button" 
+                      (click)="amount = 10000"
+                      class="cursor-pointer px-4 py-2 bg-indigo-50 text-indigo-700 rounded-xl hover:bg-indigo-100 transition-colors text-sm font-medium border border-indigo-200">
+                10,000 PKR
+              </button>
+              <button type="button" 
+                      (click)="amount = 50000"
+                      class="cursor-pointer px-4 py-2 bg-indigo-50 text-indigo-700 rounded-xl hover:bg-indigo-100 transition-colors text-sm font-medium border border-indigo-200">
+                50,000 PKR
+              </button>
+            </div>
+          </div>
+
+      
+          <div class="pt-4">
+            <button
+              (click)="systemTransfer()"
+              [disabled]="!toAccount || !amount"
+              class="cursor-pointer w-full bg-[#1A3BAA] text-white py-4 rounded-xl font-semibold hover:from-indigo-700 hover:via-purple-700 hover:to-pink-700 transform hover:scale-[1.02] transition-all duration-300 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center justify-center space-x-2 group"
+            >
+              <span>Process Transfer</span>
+              <svg class="w-5 h-5 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+              </svg>
+            </button>
+          </div>
+
+  
+          <div *ngIf="responseMessage" 
+               class="mt-4 p-4 rounded-xl animate-slide-up"
+               [class.bg-green-50]="responseMessage.includes('success')"
+               [class.bg-red-50]="!responseMessage.includes('success')">
+            <div class="flex items-center space-x-3">
+              <div class="flex-shrink-0">
+                <svg *ngIf="responseMessage.includes('success')" class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                <svg *ngIf="!responseMessage.includes('success')" class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+              </div>
+              <p class="text-sm font-medium" 
+                 [class.text-green-800]="responseMessage.includes('success')"
+                 [class.text-red-800]="!responseMessage.includes('success')">
+                {{ responseMessage }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Security Note -->
+          <div class="mt-6 text-center">
+            <p class="text-xs text-gray-400 flex items-center justify-center">
+              <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+              </svg>
+              All transactions are secure and idempotent
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<style>
+  @keyframes slide-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .animate-slide-up {
+    animation: slide-up 0.3s ease-out;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: #c084fc;
+    border-radius: 10px;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: #a855f7;
+  }
+</style>

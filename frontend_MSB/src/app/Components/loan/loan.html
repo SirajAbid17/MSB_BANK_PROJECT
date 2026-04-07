@@ -1,0 +1,470 @@
+<div class="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 pt-24 pb-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-6xl mx-auto">
+    
+   
+    <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between">
+      <div>
+        <div class="flex items-center space-x-4">
+          <div class="w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg" style="background: linear-gradient(135deg, #1A3BAA 0%, #2A4BCA 100%);">
+            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-4xl font-bold" style="color: #1A3BAA;">Loan Management</h1>
+            <p class="text-gray-600 mt-1">Apply for loans and track your applications</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="mt-4 md:mt-0">
+        <button 
+          (click)="openApplyModal()"
+          style="background: linear-gradient(135deg, #1A3BAA 0%, #2A4BCA 100%);"
+          class="text-white cursor-pointer px-8 py-4 rounded-xl font-semibold hover:shadow-xl transform hover:scale-105 transition-all duration-300 flex items-center space-x-3 shadow-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+          </svg>
+          <span>Apply for Loan</span>
+        </button>
+      </div>
+    </div>
+
+   
+    <div class="flex space-x-4 mb-8 border-b border-gray-200">
+      <button 
+        (click)="setActiveTab('available')"
+        class="px-6 py-3 cursor-pointer font-semibold transition-all relative"
+        [class.text-blue-600]="activeTab === 'available'"
+        [class.text-gray-500]="activeTab !== 'available'">
+        Available Loans
+        <div *ngIf="activeTab === 'available'" class="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600"></div>
+      </button>
+      <button 
+        (click)="setActiveTab('applications')"
+        class="px-6 py-3 cursor-pointer font-semibold transition-all relative"
+        [class.text-blue-600]="activeTab === 'applications'"
+        [class.text-gray-500]="activeTab !== 'applications'">
+        My Applications
+        <span *ngIf="loans.length > 0" class="ml-2 px-2 py-0.5 text-xs bg-blue-100 text-blue-600 rounded-full">
+          {{loans.length}}
+        </span>
+        <div *ngIf="activeTab === 'applications'" class="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600"></div>
+      </button>
+    </div>
+
+  
+    <div *ngIf="loading" class="flex justify-center items-center py-32">
+      <div class="relative">
+        <div class="w-16 h-16 border-4 border-blue-200 rounded-full"></div>
+        <div class="w-16 h-16 border-4 border-blue-600 rounded-full animate-spin absolute top-0 left-0" style="border-top-color: transparent;"></div>
+      </div>
+    </div>
+
+  
+    <div *ngIf="activeTab === 'available' && !loading">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      
+        <div class="bg-white rounded-2xl shadow-xl p-6 border border-gray-100 hover:shadow-2xl transition-shadow">
+          <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mb-4">
+  <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+      d="M9 6V5a3 3 0 016 0v1m-9 0h12a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2V8a2 2 0 012-2z">
+    </path>
+  </svg>
+</div>
+          <h3 class="text-xl font-bold text-gray-800 mb-2">Personal Loan</h3>
+          <p class="text-gray-600 text-sm mb-4">For personal expenses, travel, or emergencies</p>
+          <div class="space-y-2 mb-4">
+            <div class="flex justify-between">
+              <span class="text-gray-500">Amount</span>
+              <span class="font-semibold">Up to 10,000,000 PKR</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-500">Interest Rate</span>
+              <span class="font-semibold">12% per annum</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-500">Tenure</span>
+              <span class="font-semibold">1 - 60 months</span>
+            </div>
+          </div>
+          <button 
+            (click)="openApplyModal()"
+            class="w-full py-3 cursor-pointer bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 transition-colors">
+            Apply Now
+          </button>
+        </div>
+
+       
+        <div class="bg-white rounded-2xl shadow-xl p-6 border border-gray-100 hover:shadow-2xl transition-shadow">
+         <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mb-4">
+  <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+      d="M3 3v18h18M9 17V9m4 8V5m4 12v-6">
+    </path>
+  </svg>
+</div>
+          <h3 class="text-xl font-bold text-gray-800 mb-2">Business Loan</h3>
+          <p class="text-gray-600 text-sm mb-4">For business expansion and working capital</p>
+          <div class="space-y-2 mb-4">
+            <div class="flex justify-between">
+              <span class="text-gray-500">Amount</span>
+              <span class="font-semibold">Up to 50,000,000 PKR</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-500">Interest Rate</span>
+              <span class="font-semibold">10% per annum</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-500">Tenure</span>
+              <span class="font-semibold">12 - 84 months</span>
+            </div>
+          </div>
+          <button 
+            (click)="openApplyModal()"
+            class="w-full py-3 cursor-pointer bg-purple-600 text-white rounded-xl font-semibold hover:bg-purple-700 transition-colors">
+            Apply Now
+          </button>
+        </div>
+
+       
+        <div class="bg-white rounded-2xl shadow-xl p-6 border border-gray-100 hover:shadow-2xl transition-shadow">
+         <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mb-4">
+  <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+      d="M4 6h16M4 10h16M4 14h10M4 18h10">
+    </path>
+  </svg>
+</div>
+          <h3 class="text-xl font-bold text-gray-800 mb-2">Education Loan</h3>
+          <p class="text-gray-600 text-sm mb-4">For higher education and skill development</p>
+          <div class="space-y-2 mb-4">
+            <div class="flex justify-between">
+              <span class="text-gray-500">Amount</span>
+              <span class="font-semibold">Up to 20,000,000 PKR</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-500">Interest Rate</span>
+              <span class="font-semibold">8% per annum</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-500">Tenure</span>
+              <span class="font-semibold">12 - 120 months</span>
+            </div>
+          </div>
+          <button 
+            (click)="openApplyModal()"
+            class="w-full py-3 cursor-pointer bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 transition-colors">
+            Apply Now
+          </button>
+        </div>
+      </div>
+    </div>
+
+  
+    <div *ngIf="activeTab === 'applications' && !loading">
+      <div *ngIf="loans.length === 0" class="bg-white/80 backdrop-blur-sm rounded-3xl shadow-xl p-16 text-center border border-white/20">
+        <div class="w-32 h-32 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-full flex items-center justify-center mx-auto mb-6">
+          <svg class="w-16 h-16" style="color: #1A3BAA;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+        </div>
+        <h2 class="text-3xl font-bold text-gray-800 mb-3">No Loan Applications</h2>
+        <p class="text-gray-500 text-lg mb-8 max-w-md mx-auto">You haven't applied for any loans yet.</p>
+        <button (click)="openApplyModal()" 
+                style="background-color: #1A3BAA;"
+                class="text-white cursor-pointer px-10 py-4 rounded-xl font-semibold hover:bg-blue-800 transition-colors text-lg shadow-lg">
+          Apply for Loan
+        </button>
+      </div>
+
+      <div *ngIf="loans.length > 0" class="space-y-4">
+        <div *ngFor="let loan of loans" 
+             class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100 hover:shadow-xl transition-shadow">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+            <div class="flex items-start space-x-4">
+              <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl"
+                   [class.bg-blue-100]="loan.status === 'PENDING'"
+                   [class.bg-green-100]="loan.status === 'APPROVED' || loan.status === 'ACTIVE'"
+                   [class.bg-red-100]="loan.status === 'REJECTED'"
+                   [class.bg-gray-100]="loan.status === 'CLOSED'">
+                {{getStatusIcon(loan.status)}}
+              </div>
+              <div>
+                <div class="flex items-center space-x-3 mb-2">
+                  <h3 class="text-lg font-bold text-gray-800">{{loan.purpose}}</h3>
+                  <span class="px-3 py-1 rounded-full text-xs font-semibold border"
+                        [ngClass]="getStatusColor(loan.status)">
+                    {{loan.status}}
+                  </span>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-2">
+                  <div>
+                    <p class="text-xs text-gray-500">Amount</p>
+                    <p class="font-semibold">{{formatCurrency(loan.amount)}} PKR</p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-500">Tenure</p>
+                    <p class="font-semibold">{{loan.tenureMonths}} months</p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-500">Monthly Payment</p>
+                    <p class="font-semibold">{{formatCurrency(loan.monthlyPayment)}} PKR</p>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-500">Applied</p>
+                    <p class="font-semibold">{{formatDate(loan.appliedAt)}}</p>
+                  </div>
+                </div>
+               
+                <div *ngIf="loan.status === 'ACTIVE'" class="mt-4">
+                  <div class="flex justify-between text-xs text-gray-500 mb-1">
+                    <span>Paid: {{formatCurrency(loan.paidAmount)}} PKR</span>
+                    <span>Total: {{formatCurrency(loan.totalPayable)}} PKR</span>
+                  </div>
+                  <div class="w-full bg-gray-200 rounded-full h-2">
+                    <div class="bg-green-600 h-2 rounded-full" 
+                         [style.width.%]="getProgressPercentage(loan)"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4 md:mt-0 md:ml-4">
+              <button (click)="viewLoanDetails(loan)"
+                      class="px-6 cursor-pointer py-2 border-2 border-blue-600 text-blue-600 rounded-xl font-semibold hover:bg-blue-50 transition-colors">
+                View Details
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div *ngIf="showApplyModal" 
+     class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+     (click)="closeModal($event)">
+  
+  <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full transform transition-all duration-500 scale-100 overflow-hidden"
+       (click)="$event.stopPropagation()">
+    
+  
+    <div class="p-5 rounded-t-3xl text-white" style="background: linear-gradient(135deg, #1A3BAA 0%, #2A4BCA 100%);">
+      <h3 class="text-xl font-bold">Apply for Loan</h3>
+      <p class="text-blue-200 text-xs mt-0.5">Fill in the details to apply</p>
+    </div>
+
+  
+    <div class="p-5 max-h-[75vh] overflow-y-auto">
+      
+      
+      <div class="mb-3">
+        <label class="block text-xs font-semibold text-gray-700 mb-1">Select Account</label>
+        <select [(ngModel)]="loanApplication.accountId"
+                class="w-full px-3 py-2 text-sm border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+          <option *ngFor="let account of accounts" [value]="account._id">
+            {{account.accountNumber || (account._id | slice:0:8)}}... - {{account.currency || 'PKR'}} Account
+          </option>
+        </select>
+      </div>
+
+     
+      <div class="mb-3">
+        <label class="block text-xs font-semibold text-gray-700 mb-1">Loan Amount (PKR)</label>
+        <input type="number"
+               [(ngModel)]="loanApplication.amount"
+               (ngModelChange)="onLoanInputChange()"
+               min="1000"
+               max="10000000"
+               step="1000"
+               class="w-full px-3 py-2 text-sm border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+        <p class="text-[10px] text-gray-500 mt-0.5">Min: 1,000 PKR | Max: 10,000,000 PKR</p>
+      </div>
+
+    
+      <div class="mb-3">
+        <label class="block text-xs font-semibold text-gray-700 mb-1">Tenure (Months)</label>
+        <input type="range"
+               [(ngModel)]="loanApplication.tenureMonths"
+               (ngModelChange)="onLoanInputChange()"
+               min="1"
+               max="60"
+               class="w-full h-1.5">
+        <div class="flex justify-between text-[10px] text-gray-600 mt-0.5">
+          <span>{{loanApplication.tenureMonths}} months</span>
+          <span>({{ (loanApplication.tenureMonths / 12) | number:'1.1-1' }} years)</span>
+        </div>
+      </div>
+
+      
+      <div class="mb-3">
+        <label class="block text-xs font-semibold text-gray-700 mb-1">Purpose</label>
+        <select [(ngModel)]="loanApplication.purpose"
+                class="w-full px-3 py-2 text-sm border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+          <option>Personal Loan</option>
+          <option>Business Loan</option>
+          <option>Education Loan</option>
+          <option>Home Loan</option>
+          <option>Car Loan</option>
+          <option>Emergency Loan</option>
+        </select>
+      </div>
+
+      
+      <div class="bg-blue-50 rounded-xl p-3 mb-3 border border-blue-100">
+        <h4 class="font-semibold text-gray-800 mb-1.5 text-xs">Loan Summary</h4>
+        <div class="space-y-1 text-xs">
+          <div class="flex justify-between">
+            <span class="text-gray-600">Principal:</span>
+            <span class="font-semibold">{{formatCurrency(loanApplication.amount)}} PKR</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-600">Interest Rate:</span>
+            <span class="font-semibold">{{interestRate}}%</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-600">Monthly:</span>
+            <span class="font-semibold text-green-600">{{formatCurrency(monthlyPayment)}} PKR</span>
+          </div>
+          <div class="flex justify-between pt-1 border-t border-blue-200">
+            <span class="text-gray-700 font-semibold">Total:</span>
+            <span class="font-bold text-sm">{{formatCurrency(totalPayable)}} PKR</span>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="flex space-x-2">
+        <button (click)="closeModal()" 
+                class="flex-1 border-2 border-gray-300 py-2 rounded-xl font-semibold cursor-pointer text-gray-700 hover:border-gray-400 transition-colors text-xs">
+          Cancel
+        </button>
+        <button (click)="applyForLoan()" 
+                [disabled]="applying"
+                style="background-color: #1A3BAA;"
+                class="flex-1 text-white py-2 rounded-xl font-semibold hover:bg-blue-800 transition-all duration-300 disabled:opacity-50 text-xs">
+          <span *ngIf="!applying">Apply Now</span>
+          <span *ngIf="applying" class="flex items-center justify-center">
+            <svg class="animate-spin h-3 w-3 mr-1" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            Processing...
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div *ngIf="showDetailsModal && selectedLoan" 
+     class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+     (click)="closeModal($event)">
+  
+  <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full transform transition-all duration-500 scale-100 overflow-hidden"
+       (click)="$event.stopPropagation()">
+    
+   
+    <div class="p-5 rounded-t-3xl text-white" 
+         [style.background]="selectedLoan.status === 'APPROVED' ? 'linear-gradient(135deg, #059669 0%, #10B981 100%)' : 
+                            selectedLoan.status === 'PENDING' ? 'linear-gradient(135deg, #D97706 0%, #F59E0B 100%)' :
+                            selectedLoan.status === 'ACTIVE' ? 'linear-gradient(135deg, #2563EB 0%, #3B82F6 100%)' :
+                            selectedLoan.status === 'REJECTED' ? 'linear-gradient(135deg, #DC2626 0%, #EF4444 100%)' :
+                            'linear-gradient(135deg, #4B5563 0%, #6B7280 100%)'">
+      <h3 class="text-xl font-bold">Loan Details</h3>
+      <p class="opacity-90 text-xs mt-0.5">{{selectedLoan.purpose}}</p>
+    </div>
+
+  
+    <div class="p-5">
+      
+    
+      <div class="flex justify-center mb-4">
+        <span class="px-4 py-2 rounded-full text-sm font-semibold border-2 flex items-center space-x-1"
+              [ngClass]="getStatusColor(selectedLoan.status)">
+          <span>{{getStatusIcon(selectedLoan.status)}}</span>
+          <span>{{selectedLoan.status}}</span>
+        </span>
+      </div>
+
+   
+      <div class="grid grid-cols-2 gap-3 mb-4">
+        <div class="p-3 bg-gray-50 rounded-xl">
+          <p class="text-[10px] text-gray-500 mb-0.5">Loan Amount</p>
+          <p class="font-bold text-base">{{formatCurrency(selectedLoan.amount)}} PKR</p>
+        </div>
+        <div class="p-3 bg-gray-50 rounded-xl">
+          <p class="text-[10px] text-gray-500 mb-0.5">Interest Rate</p>
+          <p class="font-bold text-base">{{selectedLoan.interestRate * 100}}%</p>
+        </div>
+        <div class="p-3 bg-gray-50 rounded-xl">
+          <p class="text-[10px] text-gray-500 mb-0.5">Tenure</p>
+          <p class="font-bold text-base">{{selectedLoan.tenureMonths}} months</p>
+        </div>
+        <div class="p-3 bg-gray-50 rounded-xl">
+          <p class="text-[10px] text-gray-500 mb-0.5">Monthly</p>
+          <p class="font-bold text-base">{{formatCurrency(selectedLoan.monthlyPayment)}} PKR</p>
+        </div>
+        <div class="p-3 bg-gray-50 rounded-xl col-span-2">
+          <p class="text-[10px] text-gray-500 mb-0.5">Total Payable</p>
+          <p class="font-bold text-xl text-blue-600">{{formatCurrency(selectedLoan.totalPayable)}} PKR</p>
+        </div>
+      </div>
+
+    
+      <div class="space-y-1 mb-4 text-xs text-gray-600">
+        <div class="flex justify-between">
+          <span>Applied on:</span>
+          <span class="font-semibold">{{formatDate(selectedLoan.appliedAt)}}</span>
+        </div>
+        <div class="flex justify-between" *ngIf="selectedLoan.approvedAt">
+          <span>Approved on:</span>
+          <span class="font-semibold">{{formatDate(selectedLoan.approvedAt)}}</span>
+        </div>
+      </div>
+
+    
+      <button (click)="closeModal()" 
+              class="w-full cursor-pointer bg-gradient-to-r from-blue-600 to-purple-600 text-white py-2.5 rounded-xl font-semibold hover:shadow-lg transition-all text-sm">
+        Close
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<div *ngIf="showSuccessModal" 
+     class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center animate-slide-up">
+    <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+      <svg class="w-10 h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+      </svg>
+    </div>
+    <h3 class="text-xl font-bold text-gray-800 mb-1">Success!</h3>
+    <p class="text-sm text-gray-600">Your loan application has been submitted successfully</p>
+  </div>
+</div>
+
+
+<div *ngIf="showToast" 
+     class="fixed bottom-5 right-5 text-white px-4 py-2.5 rounded-xl shadow-2xl z-50 animate-slide-up text-sm"
+     [class.bg-gradient-to-r]="true"
+     [class.from-green-500]="toastType === 'success'"
+     [class.to-emerald-600]="toastType === 'success'"
+     [class.from-red-500]="toastType === 'error'"
+     [class.to-red-600]="toastType === 'error'">
+  <div class="flex items-center space-x-2">
+    <svg *ngIf="toastType === 'success'" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+    </svg>
+    <svg *ngIf="toastType === 'error'" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+    </svg>
+    <span class="font-medium">{{toastMessage}}</span>
+  </div>
+</div>

@@ -1,0 +1,171 @@
+<div class="flex justify-center mt-16 items-center min-h-screen p-4 sm:p-6 md:p-8 font-['Poppins'] relative overflow-hidden">
+  
+  <div class="absolute inset-0 "></div>
+
+  <div class="relative w-full max-w-6xl min-h-[500px] md:min-h-[520px] bg-[#13294B] border border-[#3A5A9C] rounded-2xl shadow-2xl overflow-hidden flex flex-col md:flex-row">
+    
+    
+    <div class="absolute top-0 right-0 w-full h-full bg-[#1C398E] clip-diagonal opacity-95 hidden md:block"></div>
+
+  
+    <div class="w-full md:w-1/2 flex flex-col justify-center px-6 sm:px-8 md:px-12 py-8 md:py-10 z-10 order-2 md:order-1">
+      
+
+      <div class="flex mb-6 border-b border-white/20">
+        <button
+          type="button"
+          class="pb-2 px-3 sm:px-4 cursor-pointer text-white font-semibold text-base sm:text-lg transition-all duration-300 relative"
+          [class.text-[#CBB9FF]]="activeTab === 'login'"
+          [class.border-b-2]="activeTab === 'login'"
+          [class.border-[#CBB9FF]]="activeTab === 'login'"
+          (click)="setActiveTab('login')">
+          Login
+          <span class="absolute bottom-0 left-0 w-full h-0.5 bg-[#CBB9FF] scale-x-0 transition-transform duration-300" 
+                [class.scale-x-100]="activeTab === 'login'"></span>
+        </button>
+
+        <button
+          type="button"
+          class="pb-2 px-3 sm:px-4 cursor-pointer text-white font-semibold text-base sm:text-lg transition-all duration-300 relative"
+          [class.text-[#CBB9FF]]="activeTab === 'register'"
+          [class.border-b-2]="activeTab === 'register'"
+          [class.border-[#CBB9FF]]="activeTab === 'register'"
+          (click)="setActiveTab('register')">
+          Register
+          <span class="absolute bottom-0 left-0 w-full h-0.5 bg-[#CBB9FF] scale-x-0 transition-transform duration-300"
+                [class.scale-x-100]="activeTab === 'register'"></span>
+        </button>
+      </div>
+
+    
+      <div *ngIf="activeTab === 'login'" class="animate-fadeIn">
+        <h2 class="text-2xl sm:text-3xl text-white mb-5 font-semibold">Welcome Back</h2>
+
+        <form (ngSubmit)="onLoginSubmit()" #loginForm="ngForm">
+        
+          <div class="relative w-full h-12 sm:h-13 my-4 sm:my-5 border-b-2 border-white/40 group">
+            <input
+              type="email"
+              name="loginEmail"
+              required
+              [(ngModel)]="loginData.email"
+              placeholder=" "
+              class="w-full h-full bg-transparent outline-none text-white pr-8 text-sm sm:text-base peer">
+            <label class="absolute left-0 -top-2.5 text-white/70 text-xs sm:text-sm transition-all duration-300 peer-placeholder-shown:top-3 peer-placeholder-shown:text-sm peer-focus:-top-2.5 peer-focus:text-xs">
+              Email
+            </label>
+            <mat-icon class="absolute right-0 top-1/2 -translate-y-1/2 text-white/70 text-base sm:text-lg">person</mat-icon>
+          </div>
+
+         
+          <div class="relative w-full h-12 sm:h-13 my-4 sm:my-5 border-b-2 border-white/40 group">
+            <input
+              type="password"
+              name="loginPassword"
+              required
+              [(ngModel)]="loginData.password"
+              placeholder=" "
+              class="w-full h-full bg-transparent outline-none text-white pr-8 text-sm sm:text-base peer">
+            <label class="absolute left-0 -top-2.5 text-white/70 text-xs sm:text-sm transition-all duration-300 peer-placeholder-shown:top-3 peer-placeholder-shown:text-sm peer-focus:-top-2.5 peer-focus:text-xs">
+              Password
+            </label>
+            <mat-icon class="absolute right-0 top-1/2 -translate-y-1/2 text-white/70 text-base sm:text-lg">lock</mat-icon>
+          </div>
+
+          <button
+            type="submit"
+            [disabled]="!loginForm.form.valid"
+            class="w-full h-11 sm:h-12 bg-gradient-to-br from-[#2E4AA2] to-[#1E2F77] rounded-full text-white font-semibold mt-4 sm:mt-6 cursor-pointer transition-all duration-300 hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed">
+            Login
+          </button>
+        </form>
+      </div>
+
+     
+      <div *ngIf="activeTab === 'register'" class="animate-fadeIn">
+        <h2 class="text-2xl sm:text-3xl text-white mb-5 font-semibold">Create Account</h2>
+
+        <form (ngSubmit)="onRegisterSubmit()" #registerForm="ngForm">
+          <!-- Name -->
+          <div class="relative w-full h-12 sm:h-13 my-4 sm:my-5 border-b-2 border-white/40">
+            <input
+              type="text"
+              name="name"
+              required
+              [(ngModel)]="registerData.name"
+              placeholder=" "
+              class="w-full h-full bg-transparent outline-none text-white pr-8 text-sm sm:text-base peer">
+            <label class="absolute left-0 -top-2.5 text-white/70 text-xs sm:text-sm transition-all duration-300 peer-placeholder-shown:top-3 peer-placeholder-shown:text-sm peer-focus:-top-2.5 peer-focus:text-xs">
+              Full Name
+            </label>
+            <mat-icon class="absolute right-0 top-1/2 -translate-y-1/2 text-white/70 text-base sm:text-lg">person</mat-icon>
+          </div>
+
+          <div class="relative w-full h-12 sm:h-13 my-4 sm:my-5 border-b-2 border-white/40">
+            <input
+              type="email"
+              name="registerEmail"
+              required
+              [(ngModel)]="registerData.email"
+              placeholder=" "
+              class="w-full h-full bg-transparent outline-none text-white pr-8 text-sm sm:text-base peer">
+            <label class="absolute left-0 -top-2.5 text-white/70 text-xs sm:text-sm transition-all duration-300 peer-placeholder-shown:top-3 peer-placeholder-shown:text-sm peer-focus:-top-2.5 peer-focus:text-xs">
+              Email
+            </label>
+            <mat-icon class="absolute right-0 top-1/2 -translate-y-1/2 text-white/70 text-base sm:text-lg">email</mat-icon>
+          </div>
+
+          <div class="relative w-full h-12 sm:h-13 my-4 sm:my-5 border-b-2 border-white/40">
+            <input
+              type="tel"
+              name="contact"
+              required
+              pattern="^03[0-9]{9}$"
+              [(ngModel)]="registerData.contact"
+              placeholder=" "
+              class="w-full h-full bg-transparent outline-none text-white pr-8 text-sm sm:text-base peer">
+            <label class="absolute left-0 -top-2.5 text-white/70 text-xs sm:text-sm transition-all duration-300 peer-placeholder-shown:top-3 peer-placeholder-shown:text-sm peer-focus:-top-2.5 peer-focus:text-xs">
+              Contact Number
+            </label>
+            <mat-icon class="absolute right-0 top-1/2 -translate-y-1/2 text-white/70 text-base sm:text-lg">phone</mat-icon>
+          </div>
+
+         
+          <div class="relative w-full h-12 sm:h-13 my-4 sm:my-5 border-b-2 border-white/40">
+            <input
+              type="password"
+              name="registerPassword"
+              required
+              [(ngModel)]="registerData.password"
+              placeholder=" "
+              class="w-full h-full bg-transparent outline-none text-white pr-8 text-sm sm:text-base peer">
+            <label class="absolute left-0 -top-2.5 text-white/70 text-xs sm:text-sm transition-all duration-300 peer-placeholder-shown:top-3 peer-placeholder-shown:text-sm peer-focus:-top-2.5 peer-focus:text-xs">
+              Password
+            </label>
+            <mat-icon class="absolute right-0 top-1/2 -translate-y-1/2 text-white/70 text-base sm:text-lg">lock</mat-icon>
+          </div>
+
+          <button
+            type="submit"
+            [disabled]="!registerForm.form.valid"
+            class="w-full h-11 sm:h-12 bg-gradient-to-br from-[#2E4AA2] to-[#1E2F77] rounded-full text-white font-semibold mt-4 sm:mt-6 cursor-pointer transition-all duration-300 hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed">
+            Register
+          </button>
+        </form>
+      </div>
+    </div>
+
+  
+    <div class="w-full md:w-1/2 flex flex-col justify-center items-center md:items-end px-6 sm:px-8 md:px-11 py-6 md:py-10 z-10 text-white text-center md:text-right order-1 md:order-2 bg-gradient-to-r md:bg-none from-[#1C398E] to-transparent">
+      <h2 class="text-3xl sm:text-4xl md:text-[44px] font-extrabold leading-tight">
+        {{ activeTab === 'login' ? 'WELCOME BACK!' : 'JOIN US!' }}
+      </h2>
+      <p class="text-sm sm:text-base md:text-lg mt-2 md:mt-4 opacity-85 font-light max-w-xs md:max-w-70">
+        {{ activeTab === 'login'
+        ? 'Your trust is our greatest asset.'
+        : 'Start your journey with us today.' }}
+      </p>
+      <div class="w-16 h-1 bg-[#FFD966] mt-4 md:mt-6 rounded-full md:ml-auto"></div>
+    </div>
+  </div>
+</div>

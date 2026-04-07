@@ -1,0 +1,372 @@
+<div
+  class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50 pt-24 pb-12 px-4 sm:px-6 lg:px-8 font-['Poppins']"
+>
+  <div class="max-w-7xl mx-auto">
+    <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between">
+      <div>
+        <h1 class="text-3xl md:text-4xl font-bold text-blue-900">My Accounts</h1>
+        <p class="text-gray-600 mt-2">Manage and track all your bank accounts in one place</p>
+      </div>
+
+      <button
+        *ngIf="!hasAccount"
+        (click)="openCreateAccountModal()"
+        class="mt-4 md:mt-0 bg-gradient-to-r from-cyan-500 to-blue-600 text-white px-6 py-3 rounded-xl font-semibold hover:from-cyan-600 hover:to-blue-700 transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-cyan-500/30 flex items-center space-x-2 cursor-pointer"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+          ></path>
+        </svg>
+        <span>Open New Account</span>
+      </button>
+    </div>
+
+    <div *ngIf="!hasAccount" class="text-center py-20">
+      <div class="bg-white rounded-2xl shadow-xl p-12 max-w-2xl mx-auto">
+        <div
+          class="w-24 h-24 bg-gradient-to-r from-cyan-100 to-blue-100 rounded-full flex items-center justify-center mx-auto mb-6"
+        >
+          <svg
+            class="w-12 h-12 text-cyan-600"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"
+            ></path>
+          </svg>
+        </div>
+        <h2 class="text-2xl font-bold text-blue-900 mb-4">No Accounts Found</h2>
+        <p class="text-gray-600 mb-8">
+          You haven't opened any account yet. Start your banking journey with us today!
+        </p>
+        <button
+          (click)="openCreateAccountModal()"
+          class="bg-gradient-to-r from-cyan-500 to-blue-600 text-white px-8 py-3 rounded-xl font-semibold hover:from-cyan-600 hover:to-blue-700 transform hover:scale-105 transition-all duration-300 cursor-pointer"
+        >
+          Open Your First Account
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="hasAccount" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div
+        *ngFor="let account of accounts"
+        class="group bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 overflow-hidden cursor-default"
+      >
+        <div class="bg-gradient-to-r from-blue-900 to-blue-800 p-6 relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -mr-10 -mt-10"></div>
+          <div
+            class="absolute bottom-0 left-0 w-24 h-24 bg-cyan-500/10 rounded-full -ml-10 -mb-10"
+          ></div>
+
+          <div class="relative flex justify-between items-start">
+            <div>
+              <p class="text-blue-200 text-sm">Account Status</p>
+              <div class="flex items-center space-x-2 mt-1">
+                <span
+                  class="w-2 h-2 rounded-full"
+                  [class.bg-green-400]="account.status === 'ACTIVE'"
+                  [class.bg-yellow-400]="account.status === 'FROZEN'"
+                  [class.bg-red-400]="account.status === 'CLOSED'"
+                ></span>
+                <span class="text-white font-semibold">{{ account.status }}</span>
+              </div>
+            </div>
+            <div class="text-right">
+              <p class="text-blue-200 text-sm">Account ID</p>
+              <div class="flex items-center space-x-2">
+                <p class="text-white font-mono text-sm">{{ account._id | slice: 0 : 8 }}...</p>
+                <button
+                  (click)="copyAccountId(account._id, $event)"
+                  class="text-blue-200 hover:text-white transition-colors duration-200 group/copy cursor-pointer"
+                  title="Copy full Account ID"
+                >
+                  <svg
+                    class="w-4 h-4 group-hover/copy:scale-110 transition-transform"
+                    [class.text-green-400]="copiedId === account._id"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      *ngIf="copiedId !== account._id"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+                    ></path>
+                    <path
+                      *ngIf="copiedId === account._id"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M5 13l4 4L19 7"
+                    ></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6">
+          <div class="flex justify-between items-center mb-6">
+            <div>
+              <p class="text-gray-500 text-sm">Current Balance</p>
+              <div class="flex items-center space-x-3">
+                <div class="flex items-center space-x-2">
+                  <p class="text-3xl font-bold text-blue-900 cursor-text">
+                    <span *ngIf="!hideBalance[account._id]">{{
+                      formatCurrency(balances[account._id])
+                    }}</span>
+                    <span *ngIf="hideBalance[account._id]" class="flex items-center space-x-1">
+                      <span class="w-2 h-2 bg-gray-400 rounded-full"></span>
+                      <span class="w-2 h-2 bg-gray-400 rounded-full"></span>
+                      <span class="w-2 h-2 bg-gray-400 rounded-full"></span>
+                      <span class="w-2 h-2 bg-gray-400 rounded-full"></span>
+                    </span>
+                  </p>
+                  <span class="text-lg text-gray-500">{{ account.currency }}</span>
+                </div>
+
+                <button
+                  (click)="toggleBalance(account._id)"
+                  class="p-1.5 rounded-full hover:bg-gray-100 transition-colors duration-200 group/eye cursor-pointer"
+                  [title]="hideBalance[account._id] ? 'Show Balance' : 'Hide Balance'"
+                >
+                  <svg
+                    class="w-5 h-5 text-gray-500 group-hover/eye:text-cyan-600 transition-colors"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      *ngIf="!hideBalance[account._id]"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                    ></path>
+                    <path
+                      *ngIf="!hideBalance[account._id]"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                    ></path>
+
+                    <path
+                      *ngIf="hideBalance[account._id]"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
+                    ></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div
+              class="w-12 h-12 bg-gradient-to-r from-cyan-100 to-blue-100 rounded-full flex items-center justify-center"
+            >
+              <svg
+                class="w-6 h-6 text-cyan-600"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                ></path>
+              </svg>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 mb-6">
+            <div class="bg-gray-50 p-3 rounded-lg cursor-default">
+              <p class="text-xs text-gray-500">Opened On</p>
+              <p class="font-semibold text-gray-700">
+                {{ account.createdAt | date: 'mediumDate' }}
+              </p>
+            </div>
+            <div class="bg-gray-50 p-3 rounded-lg cursor-default">
+              <p class="text-xs text-gray-500">Last Updated</p>
+              <p class="font-semibold text-gray-700">
+                {{ account.updatedAt | date: 'mediumDate' }}
+              </p>
+            </div>
+          </div>
+
+          <div class="flex space-x-3">
+            <button
+              (click)="viewTransactions(account._id)"
+              class="flex-1 bg-gradient-to-r from-cyan-500 to-blue-600 text-white py-2 rounded-lg text-sm font-semibold hover:from-cyan-600 hover:to-blue-700 transition-all duration-300 transform hover:scale-105 cursor-pointer"
+            >
+              Transactions
+            </button>
+            <button
+              (click)="refreshBalance(account._id)"
+              class="p-2 border-2 border-gray-200 rounded-lg hover:border-cyan-500 hover:text-cyan-600 transition-all duration-300 group cursor-pointer"
+              title="Refresh Balance"
+            >
+              <svg
+                class="w-5 h-5 group-hover:rotate-180 transition-transform duration-500"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                ></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  *ngIf="showCreateModal"
+  class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 cursor-pointer"
+  (click)="closeModal($event)"
+>
+  <div
+    class="bg-white rounded-2xl shadow-2xl max-w-md w-full transform transition-all duration-500 scale-100 cursor-default"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="bg-gradient-to-r from-blue-900 to-blue-800 p-6 rounded-t-2xl">
+      <h3 class="text-2xl font-bold text-white">Open New Account</h3>
+      <p class="text-blue-200 mt-2">Start your banking journey with MSB BANK</p>
+    </div>
+
+    <div class="p-6">
+      <div class="flex items-center space-x-4 mb-6">
+        <div
+          class="w-16 h-16 bg-gradient-to-r from-cyan-100 to-blue-100 rounded-full flex items-center justify-center"
+        >
+          <svg class="w-8 h-8 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            ></path>
+          </svg>
+        </div>
+        <div>
+          <h4 class="font-semibold text-lg">Benefits:</h4>
+          <ul class="text-sm text-gray-600 mt-1">
+            <li>✓ Zero maintenance fee</li>
+            <li>✓ Free digital banking</li>
+            <li>✓ Instant account activation</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="bg-blue-50 p-4 rounded-lg mb-6">
+        <p class="text-sm text-blue-800">
+          By opening an account, you agree to our
+          <a
+            href="#"
+            class="font-semibold underline hover:text-blue-600 transition-colors cursor-pointer"
+            >Terms & Conditions</a
+          >
+          and
+          <a
+            href="#"
+            class="font-semibold underline hover:text-blue-600 transition-colors cursor-pointer"
+            >Privacy Policy</a
+          >.
+        </p>
+      </div>
+
+      <div class="flex space-x-3">
+        <button
+          (click)="closeModal($event)"
+          class="flex-1 border-2 border-gray-300 py-3 rounded-lg font-semibold text-gray-700 hover:border-gray-400 transition-colors cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          (click)="createAccount()"
+          [disabled]="creatingAccount"
+          class="flex-1 bg-gradient-to-r from-cyan-500 to-blue-600 text-white py-3 rounded-lg font-semibold hover:from-cyan-600 hover:to-blue-700 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+        >
+          <span *ngIf="!creatingAccount">Confirm</span>
+          <span *ngIf="creatingAccount" class="flex items-center justify-center">
+            <svg class="animate-spin h-5 w-5 mr-2" viewBox="0 0 24 24">
+              <circle
+                class="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                stroke-width="4"
+                fill="none"
+              ></circle>
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+              ></path>
+            </svg>
+            Creating...
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  *ngIf="showToast"
+  class="fixed bottom-5 right-5 bg-gradient-to-r from-green-500 to-emerald-600 text-white px-6 py-4 rounded-xl shadow-2xl z-50 animate-slide-up cursor-default"
+>
+  <div class="flex items-center space-x-3">
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M5 13l4 4L19 7"
+      ></path>
+    </svg>
+    <span>{{ toastMessage }}</span>
+  </div>
+</div>
+
+<div
+  *ngIf="showCopyToast"
+  class="fixed bg-gray-900 text-white px-4 py-2 rounded-lg shadow-2xl z-[100] animate-fade-in-out pointer-events-none"
+  [style.top.px]="copyToastPosition.y"
+  [style.left.px]="copyToastPosition.x"
+>
+  <div class="flex items-center space-x-2">
+    <svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M5 13l4 4L19 7"
+      ></path>
+    </svg>
+    <span>Account ID copied!</span>
+  </div>
+</div>

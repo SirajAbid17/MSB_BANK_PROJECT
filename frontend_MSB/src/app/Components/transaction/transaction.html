@@ -1,0 +1,497 @@
+<div class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50 pt-20 sm:pt-24 pb-12 px-3 sm:px-6 lg:px-8 font-['Poppins']">
+  <div class="max-w-7xl mx-auto">
+
+ 
+    <div class="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-blue-900">Transactions</h1>
+        <p class="text-sm sm:text-base text-gray-600 mt-1 sm:mt-2">Transfer money, fund accounts, and view your transaction history</p>
+      </div>
+
+   
+      <div class="flex flex-col xs:flex-row gap-2 sm:gap-3 mt-2 sm:mt-0 w-full sm:w-auto">
+        <button *ngIf="isSystemUser" (click)="openSystemTransferModal()"
+                class="bg-gradient-to-r from-purple-500 to-purple-600 text-white px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl font-semibold hover:from-purple-600 hover:to-purple-700 transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-purple-500/30 flex items-center justify-center space-x-2 cursor-pointer text-sm sm:text-base w-full xs:w-auto">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <span>System Fund</span>
+        </button>
+
+        <button (click)="openTransferModal()"
+                class="bg-gradient-to-r from-cyan-500 to-blue-600 text-white px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl font-semibold hover:from-cyan-600 hover:to-blue-700 transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-cyan-500/30 flex items-center justify-center space-x-2 cursor-pointer text-sm sm:text-base w-full xs:w-auto">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+          </svg>
+          <span>Send Money</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mb-4 sm:mb-6">
+      <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1 sm:mb-2">Select Account</label>
+      <select (change)="onAccountChange($event)" 
+              class="w-full md:w-80 px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-transparent outline-none cursor-pointer bg-white shadow-sm text-sm sm:text-base">
+        <option value="">All Accounts</option>
+        <option *ngFor="let account of accounts" [value]="account._id">
+          {{account._id | slice:0:8}}... - {{account.currency}} ({{account.status}})
+        </option>
+      </select>
+    </div>
+
+  
+    <div *ngIf="selectedAccountId" class="grid grid-cols-1 xs:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 mb-4 sm:mb-6">
+      <div class="bg-white p-3 sm:p-4 rounded-xl shadow-md hover:shadow-lg transition-shadow">
+        <p class="text-xs sm:text-sm text-gray-500">Current Balance</p>
+        <p class="text-lg sm:text-xl md:text-2xl font-bold text-blue-900 break-words">{{formatCurrency(selectedAccountBalance)}} PKR</p>
+      </div>
+      <div class="bg-white p-3 sm:p-4 rounded-xl shadow-md hover:shadow-lg transition-shadow">
+        <p class="text-xs sm:text-sm text-gray-500">Total Sent</p>
+        <p class="text-lg sm:text-xl md:text-2xl font-bold text-red-600 break-words">{{formatCurrency(totalSent)}} PKR</p>
+      </div>
+      <div class="bg-white p-3 sm:p-4 rounded-xl shadow-md hover:shadow-lg transition-shadow col-span-1 xs:col-span-2 md:col-span-1">
+        <p class="text-xs sm:text-sm text-gray-500">Total Received</p>
+        <p class="text-lg sm:text-xl md:text-2xl font-bold text-green-600 break-words">{{formatCurrency(totalReceived)}} PKR</p>
+      </div>
+    </div>
+
+   
+    <div class="bg-white rounded-xl sm:rounded-2xl shadow-lg sm:shadow-xl overflow-hidden">
+      <!-- Transactions Header -->
+      <div class="bg-gradient-to-r from-blue-900 to-blue-800 px-4 sm:px-6 py-3 sm:py-4 flex justify-between items-center">
+        <h2 class="text-base sm:text-lg md:text-xl font-semibold text-white">Transaction History</h2>
+        <button (click)="refreshTransactions()" class="text-white hover:text-cyan-300 transition-colors cursor-pointer p-1 sm:p-2">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+          </svg>
+        </button>
+      </div>
+
+     
+      <div *ngIf="loading" class="flex justify-center items-center py-12 sm:py-20">
+        <div class="w-10 h-10 sm:w-12 sm:h-12 border-4 border-blue-200 border-t-cyan-500 rounded-full animate-spin"></div>
+      </div>
+
+    
+      <div *ngIf="!loading && filteredTransactions.length === 0" class="text-center py-12 sm:py-16 md:py-20 px-4">
+        <div class="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-r from-cyan-100 to-blue-100 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4">
+          <svg class="w-8 h-8 sm:w-10 sm:h-10 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+          </svg>
+        </div>
+        <h3 class="text-lg sm:text-xl font-semibold text-gray-700 mb-1 sm:mb-2">No Transactions Yet</h3>
+        <p class="text-sm sm:text-base text-gray-500">Start by making your first transfer</p>
+      </div>
+
+      
+      <div *ngIf="!loading && filteredTransactions.length > 0">
+        <!-- Mobile Card View -->
+        <div class="block md:hidden space-y-3 p-3 sm:p-4">
+          <div *ngFor="let transaction of filteredTransactions" 
+               class="bg-white border border-gray-200 rounded-lg p-3 sm:p-4 hover:shadow-md transition-shadow cursor-pointer"
+               (click)="viewTransactionDetails(transaction)">
+            <div class="flex justify-between items-start mb-2">
+              <span class="text-xs sm:text-sm text-gray-500">{{transaction.createdAt | date:'dd MMM yyyy, h:mm a'}}</span>
+              <span class="px-2 py-0.5 sm:px-3 sm:py-1 inline-flex text-xs leading-5 font-semibold rounded-full"
+                    [class.bg-green-100]="transaction.status === 'SUCCESS'"
+                    [class.text-green-800]="transaction.status === 'SUCCESS'"
+                    [class.bg-yellow-100]="transaction.status === 'PENDING'"
+                    [class.text-yellow-800]="transaction.status === 'PENDING'"
+                    [class.bg-red-100]="transaction.status === 'FAILED' || transaction.status === 'REVERSED'"
+                    [class.text-red-800]="transaction.status === 'FAILED' || transaction.status === 'REVERSED'">
+                {{transaction.status}}
+              </span>
+            </div>
+            <div class="text-sm sm:text-base font-medium mb-2">
+              <ng-container *ngIf="selectedAccountId">
+                <span *ngIf="transaction.fromaccount === selectedAccountId" class="text-red-600">
+                  Sent to {{transaction.toaccount | slice:0:8}}...
+                </span>
+                <span *ngIf="transaction.toaccount === selectedAccountId" class="text-green-600">
+                  Received from {{transaction.fromaccount | slice:0:8}}...
+                </span>
+              </ng-container>
+              <span *ngIf="!selectedAccountId">
+                {{transaction.fromaccount | slice:0:6}}... → {{transaction.toaccount | slice:0:6}}...
+              </span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-lg sm:text-xl font-bold" 
+                    [class.text-green-600]="transaction.toaccount === selectedAccountId"
+                    [class.text-red-600]="transaction.fromaccount === selectedAccountId"
+                    [class.text-gray-600]="!selectedAccountId">
+                {{getTransactionSign(transaction)}}{{formatCurrency(transaction.amount)}}
+              </span>
+              <span class="px-2 py-0.5 sm:px-3 sm:py-1 inline-flex text-xs leading-5 font-semibold rounded-full"
+                    [class.bg-blue-100]="getTransactionType(transaction) === 'Sent'"
+                    [class.text-blue-800]="getTransactionType(transaction) === 'Sent'"
+                    [class.bg-green-100]="getTransactionType(transaction) === 'Received'"
+                    [class.text-green-800]="getTransactionType(transaction) === 'Received'"
+                    [class.bg-purple-100]="getTransactionType(transaction) === 'System Funding'"
+                    [class.text-purple-800]="getTransactionType(transaction) === 'System Funding'">
+                {{getTransactionType(transaction)}}
+              </span>
+            </div>
+          </div>
+        </div>
+
+      
+        <div class="hidden md:block overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date & Time</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+              <tr *ngFor="let transaction of filteredTransactions" class="hover:bg-gray-50 transition-colors duration-200 cursor-pointer" (click)="viewTransactionDetails(transaction)">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{transaction.createdAt | date:'dd MMM yyyy, h:mm a'}}</td>
+                <td class="px-6 py-4">
+                  <div class="text-sm text-gray-900">
+                    <ng-container *ngIf="selectedAccountId">
+                      <span *ngIf="transaction.fromaccount === selectedAccountId">Sent to {{transaction.toaccount | slice:0:12}}...</span>
+                      <span *ngIf="transaction.toaccount === selectedAccountId">Received from {{transaction.fromaccount | slice:0:12}}...</span>
+                    </ng-container>
+                    <span *ngIf="!selectedAccountId">{{transaction.fromaccount | slice:0:8}}... → {{transaction.toaccount | slice:0:8}}...</span>
+                  </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="text-sm font-semibold" 
+                        [class.text-green-600]="transaction.toaccount === selectedAccountId"
+                        [class.text-red-600]="transaction.fromaccount === selectedAccountId"
+                        [class.text-gray-600]="!selectedAccountId">
+                    {{getTransactionSign(transaction)}}{{formatCurrency(transaction.amount)}}
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full"
+                        [class.bg-green-100]="transaction.status === 'SUCCESS'"
+                        [class.text-green-800]="transaction.status === 'SUCCESS'"
+                        [class.bg-yellow-100]="transaction.status === 'PENDING'"
+                        [class.text-yellow-800]="transaction.status === 'PENDING'"
+                        [class.bg-red-100]="transaction.status === 'FAILED' || transaction.status === 'REVERSED'"
+                        [class.text-red-800]="transaction.status === 'FAILED' || transaction.status === 'REVERSED'">
+                    {{transaction.status}}
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full"
+                        [class.bg-blue-100]="getTransactionType(transaction) === 'Sent'"
+                        [class.text-blue-800]="getTransactionType(transaction) === 'Sent'"
+                        [class.bg-green-100]="getTransactionType(transaction) === 'Received'"
+                        [class.text-green-800]="getTransactionType(transaction) === 'Received'"
+                        [class.bg-purple-100]="getTransactionType(transaction) === 'System Funding'"
+                        [class.text-purple-800]="getTransactionType(transaction) === 'System Funding'">
+                    {{getTransactionType(transaction)}}
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-xs font-mono text-gray-500">{{transaction._id | slice:0:8}}...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div *ngIf="showTransferModal" 
+     class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 cursor-pointer"
+     (click)="closeModal($event)">
+  
+  <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl max-w-md w-full transform transition-all duration-500 scale-100 cursor-default max-h-[90vh] overflow-y-auto"
+       (click)="$event.stopPropagation()"
+       style="scrollbar-width: thin;">
+    
+  
+    <div class="bg-gradient-to-r from-blue-900 to-blue-800 p-4 sm:p-6 rounded-t-2xl sticky top-0 z-10">
+      <h3 class="text-xl sm:text-2xl font-bold text-white">Send Money</h3>
+      <p class="text-blue-200 text-xs sm:text-sm mt-1">Transfer funds to another account</p>
+    </div>
+
+   
+    <div class="p-4 sm:p-6">
+      
+      
+      <div class="mb-4">
+        <label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2">From Account</label>
+        <select [(ngModel)]="transferData.fromaccount" 
+                (change)="onFromAccountChange()"
+                class="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-transparent outline-none text-sm sm:text-base">
+          <option value="">Select account</option>
+          <option *ngFor="let account of accounts" [value]="account._id">
+            {{account._id | slice:0:12}}... - Balance: {{formatCurrency(balances[account._id] || 0)}} PKR
+          </option>
+        </select>
+      </div>
+
+      
+      <div *ngIf="transferData.fromaccount" class="mb-4 p-3 bg-blue-50 rounded-lg border border-blue-100">
+        <div class="flex justify-between items-center">
+          <span class="text-xs sm:text-sm text-blue-700 font-medium">Available Balance</span>
+          <span class="text-base sm:text-lg font-bold text-blue-900">{{formatCurrency(getCurrentBalance())}} PKR</span>
+        </div>
+      </div>
+
+   
+      <div class="mb-4">
+        <label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2">To Account</label>
+        <input type="text"
+               [(ngModel)]="transferData.toaccount"
+               (input)="validateAmount()"
+               placeholder="Enter account ID"
+               class="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-transparent outline-none text-sm sm:text-base font-mono">
+      </div>
+
+    
+      <div class="mb-4">
+        <label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2">Amount (PKR)</label>
+        <input type="number"
+               [(ngModel)]="transferData.amount"
+               (input)="validateAmount()"
+               placeholder="Enter amount"
+               min="1"
+               class="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-transparent outline-none text-sm sm:text-base">
+      </div>
+
+     
+      <div *ngIf="insufficientBalance" class="mb-3 p-2 bg-red-50 rounded-lg border border-red-200">
+        <p class="text-xs sm:text-sm text-red-600 flex items-center">
+          <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          Insufficient balance. Available: {{formatCurrency(getCurrentBalance())}} PKR
+        </p>
+      </div>
+
+      <div *ngIf="sameAccount" class="mb-3 p-2 bg-yellow-50 rounded-lg border border-yellow-200">
+        <p class="text-xs sm:text-sm text-yellow-600 flex items-center">
+          <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+          </svg>
+          Cannot transfer to the same account
+        </p>
+      </div>
+
+     
+      <div class="flex space-x-3 mt-4">
+        <button (click)="closeModal($event)" 
+                class="flex-1 border border-gray-300 py-2.5 sm:py-3 rounded-xl font-semibold text-xs sm:text-sm text-gray-700 hover:border-gray-400 transition-colors">
+          Cancel
+        </button>
+        <button (click)="initiateTransfer()" 
+                [disabled]="!isTransferValid() || transferring"
+                class="flex-1 bg-gradient-to-r from-cyan-500 to-blue-600 text-white py-2.5 sm:py-3 rounded-xl font-semibold text-xs sm:text-sm hover:from-cyan-600 hover:to-blue-700 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed">
+          <span *ngIf="!transferring">Send Money</span>
+          <span *ngIf="transferring" class="flex items-center justify-center">
+            <svg class="animate-spin h-4 w-4 mr-2" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            Processing...
+          </span>
+        </button>
+      </div>
+
+      
+      <div class="mt-4 p-2 bg-gray-50 rounded-lg text-center">
+        <p class="text-[10px] sm:text-xs text-gray-500">
+          <svg class="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          Funds will be transferred instantly
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div *ngIf="showSystemTransferModal" 
+     class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 cursor-pointer"
+     (click)="closeSystemModal($event)">
+  
+  <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl max-w-md w-full transform transition-all duration-500 scale-100 cursor-default max-h-[90vh] overflow-y-auto"
+       (click)="$event.stopPropagation()"
+       style="scrollbar-width: thin;">
+    
+    
+    <div class="bg-gradient-to-r from-purple-600 to-purple-700 p-4 sm:p-6 rounded-t-2xl sticky top-0 z-10">
+      <h3 class="text-xl sm:text-2xl font-bold text-white">System Fund Transfer</h3>
+      <p class="text-purple-200 text-xs sm:text-sm mt-1">Add funds to any account (System Admin Only)</p>
+    </div>
+
+   
+    <div class="p-4 sm:p-6">
+      
+   
+      <div class="mb-4">
+        <label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2">Target Account</label>
+        <select [(ngModel)]="systemData.toaccount"
+                class="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none text-sm sm:text-base">
+          <option value="">Select account</option>
+          <option *ngFor="let account of accounts" [value]="account._id">
+            {{account._id | slice:0:12}}... - Current: {{formatCurrency(balances[account._id] || 0)}} PKR
+          </option>
+        </select>
+      </div>
+
+    
+      <div class="mb-4">
+        <label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2">Amount to Add (PKR)</label>
+        <input type="number"
+               [(ngModel)]="systemData.amount"
+               placeholder="Enter amount"
+               min="1"
+               class="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none text-sm sm:text-base">
+      </div>
+
+     
+      <div class="mb-4 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+        <div class="flex items-start space-x-2">
+          <svg class="w-4 h-4 text-yellow-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+          </svg>
+          <div>
+            <p class="text-xs sm:text-sm text-yellow-700 font-medium">System Admin Action</p>
+            <p class="text-[10px] sm:text-xs text-yellow-600 mt-1">This will add funds directly to the selected account from the system</p>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="flex space-x-3 mt-4">
+        <button (click)="closeSystemModal($event)" 
+                class="flex-1 border border-gray-300 py-2.5 sm:py-3 rounded-xl font-semibold text-xs sm:text-sm text-gray-700 hover:border-gray-400 transition-colors">
+          Cancel
+        </button>
+        <button (click)="initiateSystemTransfer()" 
+                [disabled]="!isSystemTransferValid() || systemTransferring"
+                class="flex-1 bg-gradient-to-r from-purple-600 to-purple-700 text-white py-2.5 sm:py-3 rounded-xl font-semibold text-xs sm:text-sm hover:from-purple-700 hover:to-purple-800 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed">
+          <span *ngIf="!systemTransferring">Add Funds</span>
+          <span *ngIf="systemTransferring" class="flex items-center justify-center">
+            <svg class="animate-spin h-4 w-4 mr-2" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            Processing...
+          </span>
+        </button>
+      </div>
+
+   
+      <div class="mt-4 p-2 bg-gray-50 rounded-lg text-center">
+        <p class="text-[10px] sm:text-xs text-gray-500">
+          <svg class="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          Funds will be added instantly to the selected account
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div *ngIf="showDetailsModal" 
+     class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 cursor-pointer"
+     (click)="closeDetailsModal($event)">
+  
+  <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl max-w-lg w-full transform transition-all duration-500 scale-100 cursor-default max-h-[90vh] overflow-y-auto"
+       (click)="$event.stopPropagation()"
+       style="scrollbar-width: thin;">
+  
+    <div class="bg-gradient-to-r from-blue-900 to-blue-800 p-4 sm:p-6 rounded-t-2xl sticky top-0 z-10">
+      <h3 class="text-xl sm:text-2xl font-bold text-white">Transaction Details</h3>
+    </div>
+
+    
+    <div class="p-4 sm:p-6" *ngIf="selectedTransaction">
+      <div class="space-y-3 sm:space-y-4">
+        <div class="flex flex-col xs:flex-row xs:justify-between py-2 border-b gap-1">
+          <span class="text-xs sm:text-sm text-gray-600 font-medium">Transaction ID</span>
+          <span class="font-mono font-semibold text-xs sm:text-sm break-all bg-gray-50 px-2 py-1 rounded">{{selectedTransaction._id}}</span>
+        </div>
+        <div class="flex flex-col xs:flex-row xs:justify-between py-2 border-b gap-1">
+          <span class="text-xs sm:text-sm text-gray-600 font-medium">Date & Time</span>
+          <span class="font-semibold text-xs sm:text-sm">{{selectedTransaction.createdAt | date:'medium'}}</span>
+        </div>
+        <div class="flex flex-col xs:flex-row xs:justify-between py-2 border-b gap-1">
+          <span class="text-xs sm:text-sm text-gray-600 font-medium">From Account</span>
+          <span class="font-mono text-xs sm:text-sm break-all bg-gray-50 px-2 py-1 rounded">
+            <span *ngIf="isSystemAccount(selectedTransaction.fromaccount)" class="flex items-center flex-wrap justify-end gap-1">
+              <span class="bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full text-xs font-bold">SYSTEM</span>
+              <span>{{selectedTransaction.fromaccount}}</span>
+            </span>
+            <span *ngIf="!isSystemAccount(selectedTransaction.fromaccount)">{{selectedTransaction.fromaccount}}</span>
+          </span>
+        </div>
+        <div class="flex flex-col xs:flex-row xs:justify-between py-2 border-b gap-1">
+          <span class="text-xs sm:text-sm text-gray-600 font-medium">To Account</span>
+          <span class="font-mono text-xs sm:text-sm break-all bg-gray-50 px-2 py-1 rounded">{{selectedTransaction.toaccount}}</span>
+        </div>
+        <div class="flex flex-col xs:flex-row xs:justify-between py-2 border-b gap-1">
+          <span class="text-xs sm:text-sm text-gray-600 font-medium">Amount</span>
+          <span class="text-base sm:text-lg md:text-2xl font-bold break-words" 
+                [class.text-green-600]="selectedTransaction.toaccount === selectedAccountId"
+                [class.text-red-600]="selectedTransaction.fromaccount === selectedAccountId"
+                [class.text-purple-600]="isSystemAccount(selectedTransaction.fromaccount) && selectedTransaction.toaccount === selectedAccountId">
+            {{getTransactionSign(selectedTransaction)}}{{formatCurrency(selectedTransaction.amount)}} PKR
+          </span>
+        </div>
+        <div class="flex flex-col xs:flex-row xs:justify-between py-2 border-b gap-1">
+          <span class="text-xs sm:text-sm text-gray-600 font-medium">Status</span>
+          <span class="px-2 sm:px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full w-fit"
+                [class.bg-green-100]="selectedTransaction.status === 'SUCCESS'"
+                [class.text-green-800]="selectedTransaction.status === 'SUCCESS'"
+                [class.bg-yellow-100]="selectedTransaction.status === 'PENDING'"
+                [class.text-yellow-800]="selectedTransaction.status === 'PENDING'"
+                [class.bg-red-100]="selectedTransaction.status === 'FAILED'"
+                [class.text-red-800]="selectedTransaction.status === 'FAILED'">
+            {{selectedTransaction.status}}
+          </span>
+        </div>
+        <div class="flex flex-col xs:flex-row xs:justify-between py-2 border-b gap-1">
+          <span class="text-xs sm:text-sm text-gray-600 font-medium">Transaction Type</span>
+          <span class="px-2 sm:px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full w-fit"
+                [class.bg-purple-100]="isSystemAccount(selectedTransaction.fromaccount)"
+                [class.text-purple-800]="isSystemAccount(selectedTransaction.fromaccount)"
+                [class.bg-blue-100]="!isSystemAccount(selectedTransaction.fromaccount)">
+            {{isSystemAccount(selectedTransaction.fromaccount) ? 'System Funding' : 'User Transfer'}}
+          </span>
+        </div>
+      </div>
+
+      <div class="mt-4 sm:mt-6">
+        <button (click)="closeDetailsModal($event)"
+                class="w-full bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-2.5 sm:py-3 rounded-xl hover:from-blue-600 hover:to-blue-700 transition-all duration-300 text-sm sm:text-base shadow-md hover:shadow-lg">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div *ngIf="showToast" 
+     class="fixed bottom-4 right-4 z-50 animate-slide-up">
+  <div class="rounded-lg shadow-lg px-4 py-3 min-w-[200px]"
+       [class.bg-green-500]="toastType === 'success'"
+       [class.bg-red-500]="toastType === 'error'">
+    <div class="flex items-center space-x-2">
+      <svg *ngIf="toastType === 'success'" class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+      </svg>
+      <svg *ngIf="toastType === 'error'" class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+      </svg>
+      <span class="text-white text-sm font-medium">{{toastMessage}}</span>
+    </div>
+  </div>
+</div>
