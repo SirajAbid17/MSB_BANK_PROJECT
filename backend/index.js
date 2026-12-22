@@ -22,25 +22,24 @@ const moment = require("moment");
 
 dotenv.config();
 
-// Security
+
 app.use(
   helmet({
     contentSecurityPolicy: false,
   })
 );
 
+
 app.use(
   cors({
-    origin: (origin, callback) => {
-      callback(null, true);
-    },
+    origin: process.env.FRONTEND_URL || "http://localhost:4200",
     credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization", "Cookie"],
   })
 );
 
-// Rate Limiting
+
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 100,
@@ -49,11 +48,11 @@ const limiter = rateLimit({
 
 app.use("/api", limiter);
 
-// Middleware
+
 app.use(express.json());
 app.use(cookieparser());
 
-// API Routes
+
 app.use("/api/auth", AuthRoute);
 app.use("/api/accounts", AccountRoute);
 app.use("/api/transaction", TransactionRoute);
@@ -63,7 +62,7 @@ app.use("/api/admin", AdminRoute);
 app.use("/api/statements", StatementRoute);
 app.use("/api/ai", AIRoute);
 
-// Health Check
+
 app.get("/health", (req, res) => {
   res.status(200).json({
     status: "OK",
@@ -72,12 +71,12 @@ app.get("/health", (req, res) => {
   });
 });
 
-// Angular Production Frontend
+
 const publicPath = path.join(__dirname, "public");
 
 app.use(express.static(publicPath));
 
-// Angular Router Fallback
+
 app.get("/{*splat}", (req, res, next) => {
   res.sendFile(path.join(publicPath, "index.html"), (err) => {
     if (err) {
@@ -86,7 +85,7 @@ app.get("/{*splat}", (req, res, next) => {
   });
 });
 
-// 404 Handler
+
 app.use((req, res) => {
   res.status(404).json({
     success: false,
@@ -96,7 +95,7 @@ app.use((req, res) => {
   });
 });
 
-// Error Handler
+
 app.use((err, req, res, next) => {
   console.error("Server Error:", err.stack);
 
@@ -112,7 +111,7 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 3000;
 
-// Database Connection & Server Start
+
 DbConnected()
   .then(() => {
     app.listen(PORT, () => {
