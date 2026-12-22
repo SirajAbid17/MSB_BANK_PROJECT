@@ -31,12 +31,11 @@ app.use(
 
 app.use(
   cors({
-    origin: [
-      "http://localhost:4200",
-      "https://msb-bank-project.vercel.app",
-    ],
+    origin: (origin, callback) => {
+      callback(null, true);
+    },
     credentials: true,
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
